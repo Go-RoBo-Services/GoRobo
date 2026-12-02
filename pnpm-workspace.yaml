@@ -1,7 +1,9 @@
 allowBuilds:
+  '@google/genai': true
   esbuild: true
   msw: true
   unrs-resolver: true
+  protobufjs: true
 minimumReleaseAgeExclude:
   - '@amazecontinuityprojects/amazeui@1.6.1'
 onlyBuiltDependencies:
