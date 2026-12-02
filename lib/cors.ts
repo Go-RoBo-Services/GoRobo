@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server"
 
 const PRODUCTION_ALLOWED_ORIGINS = new Set<string>([
+  "https://go-robo.vercel.app",
   "https://gorobo.vercel.app",
   "https://gorobo-admin.vercel.app",
+  "https://gorobo.in",
+  "https://www.gorobo.in",
 ])
 
 const DEV_ALLOWED_ORIGINS = new Set<string>([
