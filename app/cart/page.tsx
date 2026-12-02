@@ -7,9 +7,11 @@ import {
   ArrowLeft,
   CheckCircle2,
   GitFork,
+  Loader2,
   MapPin,
   MessageCircle,
   Minus,
+  Navigation,
   PackageCheck,
   PackagePlus,
   Plus,
@@ -47,32 +49,122 @@ import { formatINR } from "@/lib/products"
 import { buildCartInquiryUrl } from "@/lib/contact"
 import { placeOrder } from "@/lib/gorobo-api"
 import { useCart } from "@/components/cart-context"
+import { useAuth, type Address } from "@/components/auth-context"
 import { CartManagerBar } from "@/components/cart-manager-bar"
 import { CartProductSearch } from "@/components/cart-product-search"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import { GoRoboLogo } from "@/components/gorobo-logo"
 import { ResponsiveButton } from "@/components/responsive-button"
 import { CONTACT_EMAIL, CONTACT_PHONE, WHATSAPP_CHANNEL_URL } from "@/lib/contact"
-import { GITHUB_REPO_URL, SHOW_BUZZ_EXTRA_CHARGES } from "@/lib/site"
+import { SHOW_BUZZ_EXTRA_CHARGES } from "@/lib/site"
+import { requestBrowserLocation, reverseGeocodeCoords, resolveNearestHub } from "@/lib/geolocation"
+import { useDeliveryLocation } from "@/components/location/DeliveryLocationContext"
+import { CustomerOrderTrackingView } from "@/components/location/CustomerOrderTrackingView"
 
 const CUSTOMER_STORAGE_KEY = "gorobo-customer-details"
 
 export default function CartPage() {
   const router = useRouter()
   const { lines, count, total, setQty, removeItem, clear } = useCart()
+  const { user, isAuthenticated, openAuthModal, saveAddress } = useAuth()
+  const {
+    address: liveDeliveryAddress,
+    etaFormatted,
+    etaArrival,
+    distanceKm: liveDistanceKm,
+    hubMatch: liveHubMatch,
+    openLocationModal,
+  } = useDeliveryLocation()
 
-  // Persisted customer details
+  // Persisted customer details & address states
   const [name, setName] = useState("")
   const [phone, setPhone] = useState("")
+  const [doorstepAddress, setDoorstepAddress] = useState("")
   const [mapsUrl, setMapsUrl] = useState("")
   const [deliveryMode, setDeliveryMode] = useState<"normal" | "buzz">("normal")
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null)
+  const [saveThisAddress, setSaveThisAddress] = useState(true)
 
   // Validation & confirmation flow states
   const [validationError, setValidationError] = useState("")
+  const [submissionError, setSubmissionError] = useState("")
   const [confirmModalOpen, setConfirmModalOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [countdown, setCountdown] = useState<number | null>(null)
   const [targetWhatsappUrl, setTargetWhatsappUrl] = useState<string>("")
+
+  // GPS Location state
+  const [isLocating, setIsLocating] = useState(false)
+  const [locationStatus, setLocationStatus] = useState<{
+    type: "success" | "info" | "error"
+    text: string
+  } | null>(null)
+
+  const handleDetectCurrentLocation = async () => {
+    setIsLocating(true)
+    setValidationError("")
+    setLocationStatus(null)
+    try {
+      const coords = await requestBrowserLocation()
+      const geo = await reverseGeocodeCoords(coords)
+      const match = resolveNearestHub(coords)
+
+      const formatted =
+        geo.addressLine && geo.pincode
+          ? `${geo.addressLine}, ${geo.city} - ${geo.pincode}`
+          : geo.displayName || `Lat: ${coords.latitude.toFixed(4)}, Lon: ${coords.longitude.toFixed(4)}`
+
+      setDoorstepAddress(formatted)
+      setMapsUrl(geo.mapsUrl)
+      setSelectedAddressId(null)
+
+      if (match.isChennaiMetro) {
+        setDeliveryMode("buzz")
+        setLocationStatus({
+          type: "success",
+          text: `📍 Chennai Metro Detected: ~${match.distanceKm.toFixed(1)} km from ${match.nearestHub.name}. Selected ~${match.etaMins} min Buzz Delivery!`,
+        })
+      } else {
+        setDeliveryMode("normal")
+        setLocationStatus({
+          type: "info",
+          text: `📍 Located ~${match.distanceKm.toFixed(1)} km from Chennai Hub. Standard 1-Day Pan-India Air Courier selected.`,
+        })
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to access current GPS location."
+      setLocationStatus({
+        type: "error",
+        text: msg,
+      })
+    } finally {
+      setIsLocating(false)
+    }
+  }
+
+  // Auto-fill from authenticated user and default saved address
+  useEffect(() => {
+    if (user) {
+      if (!name && user.name) setName(user.name)
+      if (!phone && user.phone) setPhone(user.phone)
+      const defaultAddr = user.addresses?.find((a) => a.isDefault) || user.addresses?.[0]
+      if (defaultAddr && !selectedAddressId) {
+        setSelectedAddressId(defaultAddr.id)
+        setName(defaultAddr.recipientName)
+        setPhone(defaultAddr.phone)
+        setDoorstepAddress(`${defaultAddr.addressLine}, ${defaultAddr.city} - ${defaultAddr.pincode}`)
+        if (defaultAddr.mapsUrl) setMapsUrl(defaultAddr.mapsUrl)
+      }
+    }
+  }, [user])
+
+  const handleSelectSavedAddress = (addr: Address) => {
+    setSelectedAddressId(addr.id)
+    setName(addr.recipientName)
+    setPhone(addr.phone)
+    setDoorstepAddress(`${addr.addressLine}, ${addr.city} - ${addr.pincode}`)
+    if (addr.mapsUrl) setMapsUrl(addr.mapsUrl)
+  }
 
   // Load customer details from localStorage on mount
   useEffect(() => {
@@ -80,9 +172,10 @@ export default function CartPage() {
       const stored = localStorage.getItem(CUSTOMER_STORAGE_KEY)
       if (stored) {
         const parsed = JSON.parse(stored)
-        if (parsed.name) setName(parsed.name)
-        if (parsed.phone) setPhone(parsed.phone)
-        if (parsed.mapsUrl) setMapsUrl(parsed.mapsUrl)
+        if (parsed.name && !name) setName(parsed.name)
+        if (parsed.phone && !phone) setPhone(parsed.phone)
+        if (parsed.doorstepAddress && !doorstepAddress) setDoorstepAddress(parsed.doorstepAddress)
+        if (parsed.mapsUrl && !mapsUrl) setMapsUrl(parsed.mapsUrl)
       }
     } catch {
       // Ignore storage errors
@@ -94,12 +187,12 @@ export default function CartPage() {
     try {
       localStorage.setItem(
         CUSTOMER_STORAGE_KEY,
-        JSON.stringify({ name, phone, mapsUrl })
+        JSON.stringify({ name, phone, doorstepAddress, mapsUrl })
       )
     } catch {
       // Ignore storage errors
     }
-  }, [name, phone, mapsUrl])
+  }, [name, phone, doorstepAddress, mapsUrl])
 
   // Handle 3-second redirect countdown after confirmation
   useEffect(() => {
@@ -120,15 +213,22 @@ export default function CartPage() {
     return () => clearTimeout(timer)
   }, [countdown, targetWhatsappUrl, clear])
 
+  const [createdOrder, setCreatedOrder] = useState<{ id: string; tracking_number?: string; total?: number } | null>(null)
+
   const handleStartCheckout = () => {
     setValidationError("")
+    setSubmissionError("")
     if (!name.trim()) {
       setValidationError("Please enter your name.")
+      document.getElementById("cart-name")?.focus()
+      document.getElementById("customer-details-card")?.scrollIntoView({ behavior: "smooth", block: "center" })
       return
     }
     const digits = phone.replace(/[\s\-()]/g, "").replace(/^\+?91(?=\d{10}$)/, "")
     if (!/^[6-9]\d{9}$/.test(digits)) {
       setValidationError("Please enter a valid 10-digit Indian mobile number.")
+      document.getElementById("cart-phone")?.focus()
+      document.getElementById("customer-details-card")?.scrollIntoView({ behavior: "smooth", block: "center" })
       return
     }
 
@@ -138,29 +238,66 @@ export default function CartPage() {
   const handleFinalConfirmation = async () => {
     const digits = phone.replace(/[\s\-()]/g, "").replace(/^\+?91(?=\d{10}$)/, "")
     setIsSubmitting(true)
+    setSubmissionError("")
+
+    // Save address to user profile if requested
+    if (saveThisAddress && doorstepAddress.trim() && !selectedAddressId && isAuthenticated) {
+      saveAddress({
+        tag: "Lab / College",
+        recipientName: name.trim(),
+        phone: digits,
+        addressLine: doorstepAddress.trim(),
+        city: "Chennai",
+        state: "Tamil Nadu",
+        pincode: "600001",
+        mapsUrl: mapsUrl.trim() || undefined,
+        isDefault: false,
+      }).catch(console.warn)
+    }
+
+    const fullLocation = doorstepAddress.trim()
+      ? `${doorstepAddress.trim()} ${mapsUrl.trim() ? `(${mapsUrl.trim()})` : ""}`.trim()
+      : mapsUrl.trim()
 
     const whatsappUrl = buildCartInquiryUrl(lines, {
       deliveryMode,
       name: name.trim(),
       phone: digits,
-      mapsUrl: mapsUrl.trim() || undefined,
+      mapsUrl: fullLocation || undefined,
     })
     setTargetWhatsappUrl(whatsappUrl)
 
     try {
-      await placeOrder({
+      const order = await placeOrder({
         name: name.trim(),
         phone: digits,
-        items: lines.map((l) => ({ itemId: l.product.id, quantity: l.qty })),
+        items: lines.map((l) => ({
+          itemId: l.product.id,
+          name: l.product.name,
+          price: l.product.price,
+          quantity: l.qty,
+        })),
         deliveryMode,
-        mapsUrl: mapsUrl.trim() || undefined,
+        mapsUrl: fullLocation || undefined,
+        userId: user?.uid,
+        userEmail: user?.email,
+        doorstepAddress: doorstepAddress.trim() || undefined,
       })
+      if (order) {
+        setCreatedOrder({
+          id: order.id,
+          tracking_number: order.tracking_number,
+          total: order.total,
+        })
+      } else {
+        setSubmissionError("Order creation encountered a temporary delay. You can connect directly via WhatsApp.")
+      }
     } catch (err) {
       console.warn("Order recording failed, proceeding to WhatsApp inquiry:", err)
+      setSubmissionError("Order processing was delayed. You can confirm directly via WhatsApp.")
     }
 
     setIsSubmitting(false)
-    setCountdown(3)
   }
 
   return (
@@ -191,15 +328,6 @@ export default function CartPage() {
                   aria-label="Join the Go RoBo channel"
                   onClick={() => window.open(WHATSAPP_CHANNEL_URL, "_blank", "noopener,noreferrer")}
                 />
-                <Button
-                  variant="outline"
-                  size="icon-sm"
-                  aria-label="Open Source on GitFork"
-                  title="Open Source on GitFork"
-                  onClick={() => window.open(GITHUB_REPO_URL, "_blank", "noopener,noreferrer")}
-                >
-                  <GitFork className="size-4" aria-hidden="true" />
-                </Button>
               </div>
             }
           />
@@ -464,33 +592,40 @@ export default function CartPage() {
                         </div>
                         <Text className="flex items-center gap-1.5 text-sm font-bold text-foreground">
                           <Zap className="size-3.5 fill-amber-500 text-amber-500" aria-hidden="true" />
-                          Buzz Delivery
+                          Buzz Delivery ({etaFormatted})
                         </Text>
                       </div>
-                      <Badge variant="warning" size="sm">
-                        ⚡ Chennai Only
+                      <Badge variant="warning" size="sm" className="font-mono font-bold">
+                        ⚡ {etaFormatted}
                       </Badge>
                     </div>
                     <Text className="pl-6.5 text-xs text-muted-foreground">
-                      Express priority dispatch available exclusively within Chennai.{SHOW_BUZZ_EXTRA_CHARGES ? " Extra delivery charges apply." : ""}
+                      Express priority dispatch from {liveHubMatch.nearestHub.name} (~{liveDistanceKm.toFixed(1)} km) &bull; Arrives by {etaArrival}.{SHOW_BUZZ_EXTRA_CHARGES ? " Extra delivery charges apply." : ""}
                     </Text>
                   </div>
 
                   {deliveryMode === "buzz" && (
                     <Alert variant="warning" className="text-xs">
-                      <strong>⚡ Buzz Delivery (Chennai Only):</strong> Fast priority dispatch available exclusively within Chennai.{SHOW_BUZZ_EXTRA_CHARGES ? " Extra delivery fees apply based on location and courier rates." : ""}
+                      <strong>⚡ Buzz Delivery — {etaFormatted} (Arriving by {etaArrival}):</strong> Dispatched from {liveHubMatch.nearestHub.name}. Delivering to {liveDeliveryAddress.addressLine ? liveDeliveryAddress.addressLine.split(",")[0] : "your location"} (~{liveDistanceKm.toFixed(1)} km).{SHOW_BUZZ_EXTRA_CHARGES ? " Extra delivery fees apply based on location and courier rates." : ""}
                     </Alert>
                   )}
                 </CardContent>
               </Card>
 
               {/* 4. Customer & Location Details Card */}
+              <div id="customer-details-card">
               <Card>
                 <CardHeader
                   action={
-                    <Badge variant="default" size="sm">
-                      Auto-Saved
-                    </Badge>
+                    isAuthenticated ? (
+                      <Badge variant="success" size="sm">
+                        Verified Member
+                      </Badge>
+                    ) : (
+                      <Badge variant="default" size="sm">
+                        Auto-Saved
+                      </Badge>
+                    )
                   }
                 >
                   <div className="flex items-center gap-2">
@@ -498,15 +633,91 @@ export default function CartPage() {
                       <User className="size-4" aria-hidden="true" />
                     </IconBadge>
                     <div>
-                      <CardTitle>Customer &amp; Location Details</CardTitle>
+                      <CardTitle>Customer &amp; Delivery Details</CardTitle>
                       <CardDescription>
-                        Details are remembered across sessions for hassle-free reordering
+                        Details are remembered across sessions for hassle-free 1-click reordering
                       </CardDescription>
                     </div>
                   </div>
                 </CardHeader>
 
                 <CardContent className="flex flex-col gap-4">
+                  {/* If user is logged in and has saved addresses */}
+                  {isAuthenticated && user?.addresses && user.addresses.length > 0 && (
+                    <div className="flex flex-col gap-2 rounded-xl border border-primary/30 bg-primary/5 p-3.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-mono font-bold text-foreground flex items-center gap-1.5">
+                          <MapPin className="size-3.5 text-primary" />
+                          <span>Select Saved Delivery Address:</span>
+                        </span>
+                        {selectedAddressId && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedAddressId(null)
+                              setDoorstepAddress("")
+                              setMapsUrl("")
+                            }}
+                            className="text-[11px] text-muted-foreground hover:text-foreground cursor-pointer underline"
+                          >
+                            Enter New Address
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-1">
+                        {user.addresses.map((addr) => {
+                          const isSelected = selectedAddressId === addr.id
+                          return (
+                            <div
+                              key={addr.id}
+                              onClick={() => handleSelectSavedAddress(addr)}
+                              className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all ${
+                                isSelected
+                                  ? "border-primary bg-background shadow-xs ring-1 ring-primary"
+                                  : "border-border/60 bg-card hover:bg-muted/50"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between text-[11px] mb-1">
+                                <span className="font-bold text-foreground">{addr.tag}</span>
+                                {isSelected && (
+                                  <span className="text-[10px] font-mono font-bold text-primary">
+                                    SELECTED
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-xs font-semibold text-foreground truncate">
+                                {addr.recipientName} &bull; {addr.phone}
+                              </div>
+                              <div className="text-[11px] text-muted-foreground truncate">
+                                {addr.addressLine}, {addr.city} - {addr.pincode}
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Sign In via SMS OTP banner if guest */}
+                  {!isAuthenticated && (
+                    <div className="flex items-center justify-between rounded-xl border border-primary/30 bg-primary/5 p-3 text-xs">
+                      <div className="flex items-center gap-2">
+                        <MapPin className="size-4 text-primary" />
+                        <span className="text-muted-foreground">
+                          Have saved lab or college addresses?
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={openAuthModal}
+                        className="font-bold text-primary hover:underline cursor-pointer"
+                      >
+                        Sign in via Mobile OTP
+                      </button>
+                    </div>
+                  )}
+
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="flex flex-col gap-1.5">
                       <Label htmlFor="cart-name" className="text-xs font-semibold">
@@ -515,7 +726,10 @@ export default function CartPage() {
                       <Input
                         id="cart-name"
                         value={name}
-                        onChange={(e) => setName(e.target.value)}
+                        onChange={(e) => {
+                          setName(e.target.value)
+                          setSelectedAddressId(null)
+                        }}
                         placeholder="e.g. Priya Kumar"
                         autoComplete="name"
                       />
@@ -530,12 +744,96 @@ export default function CartPage() {
                         type="tel"
                         inputMode="numeric"
                         value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
+                        onChange={(e) => {
+                          setPhone(e.target.value)
+                          setSelectedAddressId(null)
+                        }}
                         placeholder="+91 9XXXX XXXXX"
                         autoComplete="tel"
                       />
                     </div>
                   </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="cart-doorstep-address" className="text-xs font-semibold">
+                        Doorstep Delivery Address (Campus / Lab / Street)
+                      </Label>
+                      <div className="flex items-center gap-1.5">
+                        {liveDeliveryAddress.addressLine && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const full = liveDeliveryAddress.pincode
+                                ? `${liveDeliveryAddress.addressLine}, ${liveDeliveryAddress.city || "Chennai"} - ${liveDeliveryAddress.pincode}`
+                                : liveDeliveryAddress.addressLine
+                              setDoorstepAddress(full)
+                              if (liveDeliveryAddress.mapsUrl) setMapsUrl(liveDeliveryAddress.mapsUrl)
+                              setSelectedAddressId(null)
+                            }}
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 hover:text-emerald-600 bg-emerald-500/10 hover:bg-emerald-500/20 px-2 py-1 rounded-lg border border-emerald-500/30 transition-all cursor-pointer"
+                            title="Auto-fill with currently active location from header"
+                          >
+                            <Zap className="size-3 fill-amber-500 text-amber-500" />
+                            <span>Use {liveDeliveryAddress.addressLine.split(",")[0]}</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          disabled={isLocating}
+                          onClick={handleDetectCurrentLocation}
+                          className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-1 rounded-lg border border-emerald-500/30 transition-all cursor-pointer disabled:opacity-50"
+                        >
+                          {isLocating ? (
+                            <>
+                              <Loader2 className="size-3 animate-spin" />
+                              <span>Locating GPS...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Navigation className="size-3" />
+                              <span>Live GPS</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                    <Input
+                      id="cart-doorstep-address"
+                      value={doorstepAddress}
+                      onChange={(e) => {
+                        setDoorstepAddress(e.target.value)
+                        setSelectedAddressId(null)
+                      }}
+                      placeholder="e.g. Centre for Innovation, Mech Engg Dept, IIT Madras, Chennai - 600036"
+                    />
+
+                    {locationStatus && (
+                      <div
+                        className={`text-[11px] px-3 py-1.5 rounded-lg border flex items-center gap-2 mt-1 ${
+                          locationStatus.type === "success"
+                            ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-medium"
+                            : locationStatus.type === "info"
+                            ? "bg-blue-500/10 border-blue-500/30 text-blue-700 dark:text-blue-300 font-medium"
+                            : "bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-300"
+                        }`}
+                      >
+                        <span>{locationStatus.text}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {isAuthenticated && !selectedAddressId && doorstepAddress.trim().length > 5 && (
+                    <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer pt-0.5">
+                      <input
+                        type="checkbox"
+                        checked={saveThisAddress}
+                        onChange={(e) => setSaveThisAddress(e.target.checked)}
+                        className="rounded border-border"
+                      />
+                      <span>Save this address to my Go RoBo profile for future 1-click orders</span>
+                    </label>
+                  )}
 
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center justify-between">
@@ -563,6 +861,7 @@ export default function CartPage() {
                   )}
                 </CardContent>
               </Card>
+              </div>
             </div>
 
             {/* Right Column: Sticky Order Summary */}
@@ -608,16 +907,26 @@ export default function CartPage() {
                       <span className="font-mono text-xl font-bold text-foreground">
                         {formatINR(total)}
                       </span>
-                      <p className="text-[10px] text-muted-foreground">excl. applicable GST</p>
+                      <p className="text-[10px] text-muted-foreground">excl. shipping</p>
                     </div>
                   </div>
 
                   <div className="rounded-xl bg-secondary/50 p-3 text-[11px] text-muted-foreground leading-relaxed">
-                    Prices exclude GST. The flat 2% promo discount and applicable taxes will be applied when the final official quote is sent on WhatsApp.
+                    The flat 2% promo discount will be applied when your final official quotation is generated.
+                  </div>
+
+                  <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-2.5 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed flex items-start gap-1.5">
+                    <span className="text-amber-600 dark:text-amber-400 font-bold shrink-0">⚠️</span>
+                    <span><strong>Pricing Notice:</strong> Final prices for <strong>microcontrollers, motors, and sensors</strong> might vary slightly based on real-time semiconductor market rates at dispatch.</span>
                   </div>
                 </CardContent>
 
                 <CardFooter className="flex-col gap-3 pt-0">
+                  {validationError && (
+                    <div className="w-full rounded-xl border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive text-center font-medium animate-pulse">
+                      ⚠️ {validationError}
+                    </div>
+                  )}
                   <Button
                     className="w-full gap-2 py-6 text-base font-semibold shadow-md"
                     onClick={handleStartCheckout}
@@ -652,12 +961,18 @@ export default function CartPage() {
       <Modal
         isOpen={confirmModalOpen}
         onClose={() => {
-          if (countdown === null) setConfirmModalOpen(false)
+          if (!createdOrder) {
+            setConfirmModalOpen(false)
+          } else {
+            clear()
+            setConfirmModalOpen(false)
+            router.push("/")
+          }
         }}
-        title={countdown === null ? "Confirm Your Order" : "Order Placed"}
-        maxWidth="max-w-lg"
+        title={!createdOrder ? "Confirm Your Order" : "Order Dispatch Telemetry"}
+        maxWidth={createdOrder ? "max-w-4xl" : "max-w-lg"}
       >
-        {countdown === null ? (
+        {!createdOrder ? (
           <div className="space-y-4">
             <div className="rounded-xl border border-border bg-secondary/30 p-4">
               <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -700,8 +1015,14 @@ export default function CartPage() {
             </div>
 
             <div className="rounded-xl bg-primary/10 p-3 text-xs leading-relaxed text-foreground border border-primary/20">
-              <strong>Please Note:</strong> Confirming the order will finalise your request with Go RoBo and automatically redirect you to WhatsApp to connect directly with our support engineer. The flat 2% promo discount and applicable taxes will be applied when the final official quote is sent.
+              <strong>Order Flow:</strong> Placing your order records it in the live database, generates your official tracking code, and provides direct WhatsApp and invoice access.
             </div>
+
+            {submissionError && (
+              <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive text-center font-medium">
+                ⚠️ {submissionError}
+              </div>
+            )}
 
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button
@@ -717,48 +1038,37 @@ export default function CartPage() {
                 onClick={handleFinalConfirmation}
                 disabled={isSubmitting}
               >
-                <MessageCircle className="size-4" aria-hidden="true" />
-                {isSubmitting ? "Placing Order..." : "Confirm & Proceed to WhatsApp"}
+                <PackageCheck className="size-4" aria-hidden="true" />
+                {isSubmitting ? "Placing Order..." : "Confirm & Place Order"}
               </Button>
             </div>
           </div>
         ) : (
-          <div className="flex flex-col items-center py-6 text-center">
-            <div className="relative mb-4 flex size-20 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500">
-              <CheckCircle2 className="size-10 animate-in zoom-in-50 duration-300" aria-hidden="true" />
-            </div>
-
-            <h3 className="text-lg font-bold text-foreground">Order Request Registered!</h3>
-            <p className="mt-2 max-w-sm text-xs text-muted-foreground">
-              Your inquiry has been stored. We are connecting you with the Go RoBo WhatsApp team in:
-            </p>
-
-            <div className="my-5 flex flex-col items-center gap-2">
-              <span className="font-mono text-4xl font-extrabold text-primary animate-pulse">
-                {countdown}s
-              </span>
-              <div className="w-48 overflow-hidden rounded-full bg-secondary">
-                <div
-                  className="h-2 rounded-full bg-primary transition-all duration-1000 ease-linear"
-                  style={{ width: `${((3 - countdown) / 3) * 100}%` }}
-                />
-              </div>
-            </div>
-
-            <Button
-              className="mt-2 w-full gap-2"
-              onClick={() => {
-                if (targetWhatsappUrl) {
-                  window.open(targetWhatsappUrl, "_blank", "noopener,noreferrer")
-                }
+          <div className="py-2">
+            <CustomerOrderTrackingView
+              order={{
+                id: createdOrder.id,
+                tracking_number: createdOrder.tracking_number,
+                customer_name: name,
+                phone: phone,
+                delivery_mode: deliveryMode,
+                total: createdOrder.total || total,
+                items: lines.map((l) => ({
+                  name: l.product.name,
+                  quantity: l.qty,
+                  price: l.product.price,
+                  total_price: l.product.price * l.qty,
+                })),
+                doorstep_address: doorstepAddress,
+                created_at: new Date().toISOString(),
+                delivery_estimate: etaFormatted,
+              }}
+              onClose={() => {
                 clear()
                 setConfirmModalOpen(false)
                 router.push("/")
               }}
-            >
-              <MessageCircle className="size-4" aria-hidden="true" />
-              Enquire on WhatsApp Now
-            </Button>
+            />
           </div>
         )}
       </Modal>

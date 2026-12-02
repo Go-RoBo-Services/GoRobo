@@ -1,0 +1,266 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Background Gradients -->
+    <radialGradient id="carBgGlow" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#141c2e"/>
+      <stop offset="45%" stop-color="#0a0f1d"/>
+      <stop offset="100%" stop-color="#020408"/>
+    </radialGradient>
+    <radialGradient id="sonarGlow" cx="32%" cy="42%" r="35%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.35"/>
+      <stop offset="60%" stop-color="#0891b2" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0891b2" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Component Gradients -->
+    <linearGradient id="chassisAcrylic" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="yellowMotor" x1="0%" y1="0%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="40%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#a16207"/>
+    </linearGradient>
+    <linearGradient id="tireRubber" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="50%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="wheelRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="60%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#9a3412"/>
+    </linearGradient>
+    <linearGradient id="l298nSink" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#000000"/>
+      <stop offset="30%" stop-color="#334155"/>
+      <stop offset="70%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+
+    <!-- Glow & Shadow Filters -->
+    <filter id="cyanGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="sonarPulse" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="carShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="24" stdDeviation="28" flood-color="#000000" flood-opacity="0.85"/>
+    </filter>
+  </defs>
+
+  <!-- 1. Background -->
+  <rect width="1024" height="1024" fill="url(#carBgGlow)"/>
+  <rect width="1024" height="1024" fill="url(#sonarGlow)"/>
+
+  <!-- 2. Isometric Grid Floor Ground Plane -->
+  <g opacity="0.2">
+    <path d="M-200 680 L512 300 L1224 680 L512 1060 Z" fill="none" stroke="#38bdf8" stroke-width="1.2"/>
+    <path d="M-100 630 L512 300 L1124 630" fill="none" stroke="#38bdf8" stroke-width="0.8"/>
+    <path d="M0 570 L512 300 L1024 570" fill="none" stroke="#38bdf8" stroke-width="0.8"/>
+    <path d="M100 510 L512 300 L924 510" fill="none" stroke="#38bdf8" stroke-width="0.8"/>
+    <path d="M200 450 L512 300 L824 450" fill="none" stroke="#38bdf8" stroke-width="0.8"/>
+    
+    <path d="M100 470 L790 820" stroke="#38bdf8" stroke-width="0.8"/>
+    <path d="M200 410 L890 760" stroke="#38bdf8" stroke-width="0.8"/>
+    <path d="M300 350 L990 700" stroke="#38bdf8" stroke-width="0.8"/>
+    <path d="M-100 580 L590 930" stroke="#38bdf8" stroke-width="0.8"/>
+    <path d="M0 640 L690 990" stroke="#38bdf8" stroke-width="0.8"/>
+  </g>
+
+  <!-- Ultrasonic Radar Cones on Ground -->
+  <g opacity="0.35" transform="translate(320, 500)">
+    <path d="M 0 0 L -180 -100 C -220 -30, -220 70, -180 140 Z" fill="none" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="6,4" filter="url(#sonarPulse)"/>
+    <path d="M 0 0 L -120 -60 C -150 -20, -150 40, -120 80 Z" fill="none" stroke="#06b6d4" stroke-width="2"/>
+    <path d="M 0 0 L -60 -30 C -80 -10, -80 20, -60 40 Z" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+  </g>
+
+  <!-- Ambient Shadow Under Vehicle -->
+  <ellipse cx="512" cy="690" rx="280" ry="110" fill="#020617" opacity="0.8" filter="url(#carShadow)"/>
+
+  <!-- 3. Complete 4WD Robot Car Assembly -->
+  <g id="robotCarModel" filter="url(#carShadow)" transform="translate(190, 360)">
+    <!-- ── Rear Left Wheel ── -->
+    <g id="wheelRL" transform="translate(420, 100)">
+      <ellipse cx="40" cy="80" rx="36" ry="68" fill="url(#tireRubber)" stroke="#0f172a" stroke-width="3"/>
+      <!-- Tire Tread Pattern -->
+      <path d="M 12 50 L 22 55 M 10 75 L 22 80 M 12 100 L 24 105" stroke="#475569" stroke-width="3"/>
+      <!-- Rim -->
+      <ellipse cx="38" cy="80" rx="20" ry="42" fill="url(#wheelRim)" stroke="#ea580c" stroke-width="2"/>
+      <circle cx="38" cy="80" r="7" fill="#1e293b"/>
+    </g>
+
+    <!-- ── Rear Left BO Motor (Yellow) ── -->
+    <path d="M 370 140 L 440 100 L 440 135 L 370 175 Z" fill="url(#yellowMotor)" stroke="#ca8a04" stroke-width="1.5"/>
+
+    <!-- ── Front Left Wheel ── -->
+    <g id="wheelFL" transform="translate(180, -20)">
+      <ellipse cx="36" cy="70" rx="34" ry="64" fill="url(#tireRubber)" stroke="#0f172a" stroke-width="3"/>
+      <ellipse cx="34" cy="70" rx="18" ry="40" fill="url(#wheelRim)" stroke="#ea580c" stroke-width="2"/>
+      <circle cx="34" cy="70" r="6" fill="#1e293b"/>
+    </g>
+    <!-- Front Left BO Motor -->
+    <path d="M 140 20 L 210 -20 L 210 15 L 140 55 Z" fill="url(#yellowMotor)" stroke="#ca8a04" stroke-width="1.5"/>
+
+    <!-- ── Lower Acrylic Chassis Deck ── -->
+    <path d="M 120 120 L 380 -10 L 580 90 L 320 230 Z" fill="url(#chassisAcrylic)" stroke="#0ea5e9" stroke-width="2.5"/>
+
+    <!-- Brass Standoff Pillars Between Decks -->
+    <g stroke="#fbbf24" stroke-width="5" stroke-linecap="round">
+      <line x1="160" y1="100" x2="160" y2="60"/>
+      <line x1="360" y1="0" x2="360" y2="-40"/>
+      <line x1="540" y1="80" x2="540" y2="40"/>
+      <line x1="320" y1="200" x2="320" y2="160"/>
+    </g>
+
+    <!-- ── Top Acrylic Chassis Deck (Elevated) ── -->
+    <path d="M 120 60 L 380 -70 L 580 30 L 320 170 Z" fill="#091322" fill-opacity="0.9" stroke="#38bdf8" stroke-width="3"/>
+
+    <!-- ── Front Ultrasonic Sensor HC-SR04 (The "Robot Eyes") ── -->
+    <g id="hcSr04" transform="translate(100, 10)">
+      <!-- Blue Sensor PCB -->
+      <path d="M 0 35 L 70 0 L 70 30 L 0 65 Z" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
+      <!-- Left Transducer Cylinder (Transmitter "T") -->
+      <ellipse cx="20" cy="35" rx="14" ry="24" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
+      <ellipse cx="18" cy="35" rx="10" ry="18" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+      <!-- Right Transducer Cylinder (Receiver "R") -->
+      <ellipse cx="50" cy="20" rx="14" ry="24" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
+      <ellipse cx="48" cy="20" rx="10" ry="18" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+      
+      <!-- Cyan Sonar Beam Rings Emitting Forward -->
+      <path d="M 10 35 C -20 20, -20 50, 10 35" stroke="#38bdf8" stroke-width="2" fill="none" filter="url(#cyanGlow)"/>
+      <path d="M 0 35 C -50 10, -50 60, 0 35" stroke="#06b6d4" stroke-width="1.5" fill="none" opacity="0.7"/>
+    </g>
+
+    <!-- ── Dual L298N Motor Driver with Heavy Aluminum Heatsink ── -->
+    <g id="l298n" transform="translate(260, 10)">
+      <!-- Red / Dark Blue PCB -->
+      <path d="M 0 30 L 90 -15 L 145 12 L 55 58 Z" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+      <!-- Large Fin Heatsink (Black Aluminum) -->
+      <path d="M 30 15 L 85 -12 L 115 2 L 60 30 Z" fill="url(#l298nSink)" stroke="#475569" stroke-width="1"/>
+      <!-- Heatsink Fins -->
+      <line x1="45" y1="7" x2="75" y2="22" stroke="#64748b" stroke-width="2"/>
+      <line x1="58" y1="1" x2="88" y2="16" stroke="#64748b" stroke-width="2"/>
+      <line x1="71" y1="-5" x2="101" y2="10" stroke="#64748b" stroke-width="2"/>
+      <!-- 5V Screw Terminals -->
+      <rect x="5" y="25" width="12" height="18" rx="2" fill="#15803d" stroke="#22c55e" stroke-width="1"/>
+      <rect x="110" y="8" width="12" height="18" rx="2" fill="#15803d" stroke="#22c55e" stroke-width="1"/>
+      <!-- Red Power LED -->
+      <circle cx="20" cy="40" r="3" fill="#ef4444" filter="url(#cyanGlow)"/>
+    </g>
+
+    <!-- ── ESP32 Controller with WiFi Antenna ── -->
+    <g id="esp32TopDeck" transform="translate(370, -25)">
+      <path d="M 0 30 L 90 -15 L 145 12 L 55 58 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+      <!-- Metallic RF Shield -->
+      <path d="M 35 15 L 80 -8 L 110 6 L 65 30 Z" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="60" y="12" fill="#0f172a" font-family="monospace" font-size="7" font-weight="bold">ESP-32</text>
+      <!-- Blinking Blue WiFi LED -->
+      <circle cx="78" cy="32" r="3" fill="#3b82f6" filter="url(#cyanGlow)"/>
+    </g>
+
+    <!-- ── 18650 Battery Pack (3-Cell 11.1V for BO Motors) ── -->
+    <g id="batteryHolder" transform="translate(240, 70)">
+      <path d="M 0 25 L 80 -15 L 140 15 L 60 55 Z" fill="#020617" stroke="#334155" stroke-width="2"/>
+      <!-- Blue 18650 Cylinders -->
+      <ellipse cx="40" cy="18" rx="10" ry="18" fill="#2563eb" stroke="#60a5fa" stroke-width="1.5"/>
+      <ellipse cx="60" cy="28" rx="10" ry="18" fill="#2563eb" stroke="#60a5fa" stroke-width="1.5"/>
+      <ellipse cx="80" cy="38" rx="10" ry="18" fill="#2563eb" stroke="#60a5fa" stroke-width="1.5"/>
+    </g>
+
+    <!-- ── Front Right Wheel (Foreground) ── -->
+    <g id="wheelFR" transform="translate(60, 110)">
+      <ellipse cx="40" cy="80" rx="38" ry="72" fill="url(#tireRubber)" stroke="#0f172a" stroke-width="3"/>
+      <!-- Tread Knobs -->
+      <path d="M 12 50 L 24 55 M 10 75 L 24 80 M 12 100 L 26 105 M 16 125 L 30 130" stroke="#475569" stroke-width="3.5"/>
+      <!-- Orange Rim with Spokes -->
+      <ellipse cx="38" cy="80" rx="22" ry="46" fill="url(#wheelRim)" stroke="#f97316" stroke-width="2.5"/>
+      <line x1="38" y1="40" x2="38" y2="120" stroke="#ea580c" stroke-width="3"/>
+      <line x1="20" y1="70" x2="56" y2="90" stroke="#ea580c" stroke-width="3"/>
+      <circle cx="38" cy="80" r="8" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>
+    </g>
+    <!-- Front Right BO Motor -->
+    <path d="M 90 145 L 160 110 L 160 145 L 90 180 Z" fill="url(#yellowMotor)" stroke="#ca8a04" stroke-width="1.5"/>
+
+    <!-- ── Rear Right Wheel (Foreground) ── -->
+    <g id="wheelRR" transform="translate(300, 230)">
+      <ellipse cx="40" cy="80" rx="38" ry="72" fill="url(#tireRubber)" stroke="#0f172a" stroke-width="3"/>
+      <path d="M 12 50 L 24 55 M 10 75 L 24 80 M 12 100 L 26 105 M 16 125 L 30 130" stroke="#475569" stroke-width="3.5"/>
+      <ellipse cx="38" cy="80" rx="22" ry="46" fill="url(#wheelRim)" stroke="#f97316" stroke-width="2.5"/>
+      <line x1="38" y1="40" x2="38" y2="120" stroke="#ea580c" stroke-width="3"/>
+      <line x1="20" y1="70" x2="56" y2="90" stroke="#ea580c" stroke-width="3"/>
+      <circle cx="38" cy="80" r="8" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>
+    </g>
+    <!-- Rear Right BO Motor -->
+    <path d="M 330 265 L 400 230 L 400 265 L 330 300 Z" fill="url(#yellowMotor)" stroke="#ca8a04" stroke-width="1.5"/>
+
+    <!-- Wiring Harness with Colorful Silicone Wires -->
+    <path d="M 180 35 C 210 60, 230 40, 260 25" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
+    <path d="M 180 40 C 210 70, 240 50, 260 30" stroke="#ef4444" stroke-width="2.5" fill="none"/>
+    <path d="M 280 60 C 250 120, 180 140, 140 150" stroke="#eab308" stroke-width="3" fill="none"/>
+    <path d="M 340 40 C 370 120, 360 200, 360 240" stroke="#eab308" stroke-width="3" fill="none"/>
+  </g>
+
+  <!-- 4. HUD Blueprint Overlay & Telemetry Callouts -->
+  <!-- Header System Card -->
+  <g id="hudTitle" transform="translate(50, 60)">
+    <rect x="0" y="0" width="340" height="74" rx="12" fill="#030712" fill-opacity="0.8" stroke="#1e293b" stroke-width="1.5"/>
+    <circle cx="20" cy="24" r="5" fill="#38bdf8" filter="url(#cyanGlow)"/>
+    <text x="34" y="28" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="14" font-weight="900" letter-spacing="1">ESP32 4WD ROBOT CAR</text>
+    <text x="34" y="48" fill="#06b6d4" font-family="monospace" font-size="11" font-weight="bold">WIFI JOYSTICK • DALL·E 3 CAD BLUEPRINT</text>
+    <text x="34" y="62" fill="#94a3b8" font-family="monospace" font-size="9">CHASSIS: DUAL ACRYLIC • 4X BO 200RPM • 11.1V</text>
+  </g>
+
+  <!-- Top Right Core Specs -->
+  <g id="hudSpecs" transform="translate(730, 60)">
+    <rect x="0" y="0" width="244" height="110" rx="12" fill="#030712" fill-opacity="0.8" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="16" y="24" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="900">PROPULSION SPECS</text>
+    <text x="16" y="46" fill="#cbd5e1" font-family="sans-serif" font-size="11">▸ 4× Dual-Shaft BO Motors</text>
+    <text x="16" y="66" fill="#cbd5e1" font-family="sans-serif" font-size="11">▸ Dual L298N H-Bridge Drivers</text>
+    <text x="16" y="86" fill="#cbd5e1" font-family="sans-serif" font-size="11">▸ HC-SR04 Sonar Ranging (2–400cm)</text>
+    <text x="16" y="102" fill="#cbd5e1" font-family="sans-serif" font-size="11">▸ 3S 18650 Li-Ion Cell Pack</text>
+  </g>
+
+  <!-- Technical Pointer 1: Sonar Eyes -->
+  <g transform="translate(250, 360)">
+    <circle cx="0" cy="0" r="4" fill="#06b6d4" filter="url(#cyanGlow)"/>
+    <polyline points="0,0 -40,-40 -120,-40" stroke="#06b6d4" stroke-width="1.5" fill="none"/>
+    <text x="-120" y="-48" fill="#06b6d4" font-family="monospace" font-size="10" font-weight="bold">HC-SR04 SONAR</text>
+    <text x="-120" y="-36" fill="#94a3b8" font-family="monospace" font-size="9">Obstacle avoidance radar</text>
+  </g>
+
+  <!-- Technical Pointer 2: L298N Driver -->
+  <g transform="translate(520, 380)">
+    <circle cx="0" cy="0" r="4" fill="#ef4444"/>
+    <polyline points="0,0 40,-40 140,-40" stroke="#ef4444" stroke-width="1.5" fill="none"/>
+    <text x="60" y="-48" fill="#f87171" font-family="monospace" font-size="10" font-weight="bold">L298N H-BRIDGE</text>
+    <text x="60" y="-36" fill="#94a3b8" font-family="monospace" font-size="9">Dual high-current motor control</text>
+  </g>
+
+  <!-- Technical Pointer 3: BO Drive Wheels -->
+  <g transform="translate(220, 560)">
+    <circle cx="0" cy="0" r="4" fill="#f59e0b"/>
+    <polyline points="0,0 -40,40 -120,40" stroke="#f59e0b" stroke-width="1.5" fill="none"/>
+    <text x="-120" y="32" fill="#fbbf24" font-family="monospace" font-size="10" font-weight="bold">HIGH TRACTION TIRES</text>
+    <text x="-120" y="44" fill="#94a3b8" font-family="monospace" font-size="9">Treaded rubber + BO gearboxes</text>
+  </g>
+
+  <!-- Bottom Bar: Go RoBo Brand Stamp -->
+  <g transform="translate(50, 950)">
+    <text x="0" y="0" fill="#475569" font-family="monospace" font-size="11" letter-spacing="2">GO ROBO AI SYSTEM ARCHITECT • HIGH FIDELITY CONCEPT BLUEPRINT</text>
+  </g>
+  <g transform="translate(850, 950)">
+    <text x="0" y="0" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">CAD READY MODEL</text>
+  </g>
+</svg>

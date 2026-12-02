@@ -7,14 +7,12 @@ import {
   Activity,
   BatteryCharging,
   Bot,
+  BrainCircuit,
   Cable,
   CircuitBoard,
   Cog,
   Cpu,
   Gamepad2,
-  GitFork,
-  Heart,
-  History,
   Info,
   LayoutGrid,
   Lightbulb,
@@ -25,15 +23,18 @@ import {
   Package,
   Plane,
   Radio,
+  Receipt,
   ShieldCheck,
   ShoppingCart,
   Sparkles,
   Tag,
   ToggleLeft,
   Truck,
+  User,
   Wifi,
   Zap,
 } from "lucide-react"
+
 import {
   IconBadge,
   Sidebar,
@@ -57,10 +58,10 @@ import {
   WHATSAPP_CHANNEL_URL,
   buildGeneralInquiryUrl,
 } from "@/lib/contact"
-import { GITHUB_REPO_URL } from "@/lib/site"
 import { animateThemeCircularExpansion } from "@/components/theme-switcher"
 import { GoRoboLogo } from "@/components/gorobo-logo"
 import { useCart } from "@/components/cart-context"
+import { useAuth } from "@/components/auth-context"
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
   "Arduino Boards": Cpu,
@@ -141,12 +142,22 @@ function SidebarFooterContent({
       {mounted && <SidebarThemeControl theme={theme} onThemeChange={onThemeChange} />}
       {isOpen && (
         <View className="mt-3 flex flex-col gap-0.5 px-0.5">
+          <Text className="text-[10px] font-semibold tracking-wider text-sidebar-foreground/60 uppercase">
+            SHREE GROUPS OF COMPANIES
+          </Text>
           <Text className="text-[11px] text-sidebar-foreground/50">{CONTACT_PHONE}</Text>
           <Text className="truncate text-[11px] text-sidebar-foreground/50">{CONTACT_EMAIL}</Text>
         </View>
       )}
     </>
   )
+}
+
+// Precompute category product counts once to eliminate O(C x N) filter iterations on render
+const categoryCountMap = new Map<string, number>()
+for (let i = 0; i < products.length; i++) {
+  const c = products[i].category
+  categoryCountMap.set(c, (categoryCountMap.get(c) || 0) + 1)
 }
 
 export function SiteSidebar({
@@ -159,9 +170,9 @@ export function SiteSidebar({
   const router = useRouter()
   const pathname = usePathname()
   const { count: cartCount } = useCart()
+  const { user, isAuthenticated, openAuthModal, signOut } = useAuth()
 
-  const countFor = (category: string) =>
-    products.filter((p) => p.category === category).length
+  const countFor = (category: string) => categoryCountMap.get(category) ?? 0
 
   const selectCategory = (category: string | null) => {
     onSelectCategory(category)
@@ -184,6 +195,28 @@ export function SiteSidebar({
             onClick={() => selectCategory(null)}
           />
           <SidebarItem
+            icon={<Bot className="size-5 text-emerald-400" aria-hidden="true" />}
+            label="Build Projects"
+            isActive={pathname === "/projects"}
+            rightElement={
+              <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold text-emerald-600 dark:text-emerald-400">
+                Drones · Rovers · 3D
+              </span>
+            }
+            onClick={() => router.push("/projects")}
+          />
+          <SidebarItem
+            icon={<CircuitBoard className="size-5 text-cyan-400" aria-hidden="true" />}
+            label="Project Simulator"
+            isActive={pathname === "/simulator"}
+            rightElement={
+              <span className="rounded-full bg-cyan-500/20 px-1.5 py-0.5 text-[9px] font-bold text-cyan-600 dark:text-cyan-400">
+                Build · Buy
+              </span>
+            }
+            onClick={() => router.push("/simulator")}
+          />
+          <SidebarItem
             icon={<ShoppingCart className="size-5" aria-hidden="true" />}
             label="Shopping Cart"
             isActive={pathname === "/cart"}
@@ -200,12 +233,83 @@ export function SiteSidebar({
             icon={<Truck className="size-5" aria-hidden="true" />}
             label="Track Order"
             isActive={pathname === "/track"}
+            rightElement={
+              <span className="rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-600 dark:text-amber-400">
+                ⚡ Minutes
+              </span>
+            }
             onClick={() => router.push("/track")}
+          />
+          <SidebarItem
+            icon={<BrainCircuit className="size-5" aria-hidden="true" />}
+            label="AI Estimator"
+            isActive={pathname === "/estimate"}
+            rightElement={
+              <span className="rounded-full bg-violet-500/20 px-1.5 py-0.5 text-[10px] font-bold text-violet-500">AI</span>
+            }
+            onClick={() => router.push("/estimate")}
           />
         </SidebarGroupRow>
 
         <SidebarGroupRow>
+          <SidebarGroupLabel>Account &amp; Orders</SidebarGroupLabel>
+          {isAuthenticated ? (
+            <div className="mb-2 px-3 py-2 rounded-xl bg-sidebar-accent/50 border border-sidebar-border/40 text-left">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-foreground truncate max-w-[130px]">
+                  {user?.name}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => signOut()}
+                  className="text-[10px] text-muted-foreground hover:text-rose-500 cursor-pointer"
+                >
+                  Sign Out
+                </button>
+              </div>
+              <span className="text-[10px] font-mono text-muted-foreground">
+                {user?.phone ? `+91 ${user.phone}` : user?.email}
+              </span>
+            </div>
+          ) : (
+            <SidebarItem
+              icon={<User className="size-5 text-primary" aria-hidden="true" />}
+              label="Sign In (OTP)"
+              onClick={openAuthModal}
+              rightElement={
+                <span className="rounded-full bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold text-primary">
+                  SMS
+                </span>
+              }
+            />
+          )}
+          {isAuthenticated && (
+            <>
+              <SidebarItem
+                icon={<User className="size-5" aria-hidden="true" />}
+                label="Dashboard"
+                isActive={pathname === "/dashboard"}
+                onClick={() => router.push("/dashboard")}
+              />
+              <SidebarItem
+                icon={<Package className="size-5" aria-hidden="true" />}
+                label="Orders &amp; Invoices"
+                isActive={pathname === "/dashboard/orders"}
+                onClick={() => router.push("/dashboard/orders")}
+              />
+              <SidebarItem
+                icon={<Receipt className="size-5" aria-hidden="true" />}
+                label="Billing &amp; Addresses"
+                isActive={pathname === "/dashboard/billing"}
+                onClick={() => router.push("/dashboard/billing")}
+              />
+            </>
+          )}
+        </SidebarGroupRow>
+
+        <SidebarGroupRow>
           <SidebarGroupLabel>Categories</SidebarGroupLabel>
+
           {categories.map((category) => {
             const Icon = CATEGORY_ICONS[category] ?? Tag
             return (
@@ -254,27 +358,6 @@ export function SiteSidebar({
             icon={<Info className="size-5" aria-hidden="true" />}
             label="About"
             onClick={() => router.push("/about")}
-          />
-          <SidebarItem
-            icon={<Heart className="size-5" aria-hidden="true" />}
-            label="Hall of Fame"
-            onClick={() => router.push("/hall-of-fame")}
-          />
-          <SidebarItem
-            icon={<History className="size-5" aria-hidden="true" />}
-            label="Changelog"
-            onClick={() => router.push("/changelog")}
-          />
-          <SidebarItem
-            icon={<GitFork className="size-5" aria-hidden="true" />}
-            label="Open Source"
-            onClick={() => window.open(GITHUB_REPO_URL, "_blank", "noopener,noreferrer")}
-          />
-          <SidebarItem
-            icon={<ShieldCheck className="size-5" aria-hidden="true" />}
-            label="Admin"
-            isActive={pathname === "/admin"}
-            onClick={() => router.push("/admin")}
           />
         </SidebarGroupRow>
       </SidebarContent>

@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Background Gradients -->
+    <radialGradient id="iotBg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#0e172a"/>
+      <stop offset="45%" stop-color="#070c18"/>
+      <stop offset="100%" stop-color="#020408"/>
+    </radialGradient>
+    <radialGradient id="cyanCenter" cx="50%" cy="50%" r="40%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.3"/>
+      <stop offset="60%" stop-color="#0284c7" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Component Gradients -->
+    <linearGradient id="breadboardIso" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="mcuEsp" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+
+    <!-- Filters -->
+    <filter id="cyanNeon" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="emeraldNeon" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="iotShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="24" stdDeviation="28" flood-color="#000000" flood-opacity="0.85"/>
+    </filter>
+  </defs>
+
+  <!-- 1. Background -->
+  <rect width="1024" height="1024" fill="url(#iotBg)"/>
+  <rect width="1024" height="1024" fill="url(#cyanCenter)"/>
+
+  <!-- 2. Isometric Grid Floor Ground Plane -->
+  <g opacity="0.2">
+    <path d="M-200 680 L512 280 L1224 680 L512 1080 Z" fill="none" stroke="#0ea5e9" stroke-width="1.2"/>
+    <path d="M-100 620 L512 280 L1124 620" stroke="#0ea5e9" stroke-width="0.8"/>
+    <path d="M0 560 L512 280 L1024 560" stroke="#0ea5e9" stroke-width="0.8"/>
+    <path d="M100 500 L512 280 L924 500" stroke="#0ea5e9" stroke-width="0.8"/>
+    <path d="M200 440 L512 280 L824 440" stroke="#0ea5e9" stroke-width="0.8"/>
+
+    <path d="M100 460 L790 810" stroke="#0ea5e9" stroke-width="0.8"/>
+    <path d="M200 400 L890 750" stroke="#0ea5e9" stroke-width="0.8"/>
+    <path d="M300 340 L990 690" stroke="#0ea5e9" stroke-width="0.8"/>
+    <path d="M-100 570 L590 920" stroke="#0ea5e9" stroke-width="0.8"/>
+  </g>
+
+  <!-- Ambient Shadow -->
+  <ellipse cx="512" cy="650" rx="260" ry="90" fill="#020617" opacity="0.8" filter="url(#iotShadow)"/>
+
+  <!-- 3. Central IoT Electronics Station Assembly -->
+  <g id="iotAssembly" filter="url(#iotShadow)" transform="translate(220, 340)">
+    <!-- ── BASE BREADBOARD (Large 830-Point Solderless) ── -->
+    <path d="M 60 180 L 330 30 L 590 150 L 320 300 Z" fill="url(#breadboardIso)" stroke="#cbd5e1" stroke-width="2"/>
+    <path d="M 60 180 L 60 210 L 320 330 L 320 300 Z" fill="#94a3b8"/>
+    <path d="M 320 300 L 320 330 L 590 180 L 590 150 Z" fill="#64748b"/>
+    <!-- Red & Blue Power Rails -->
+    <line x1="100" y1="165" x2="350" y2="25" stroke="#ef4444" stroke-width="2.5"/>
+    <line x1="110" y1="170" x2="360" y2="30" stroke="#3b82f6" stroke-width="2.5"/>
+    <line x1="280" y1="285" x2="530" y2="145" stroke="#ef4444" stroke-width="2.5"/>
+    <line x1="290" y1="290" x2="540" y2="150" stroke="#3b82f6" stroke-width="2.5"/>
+
+    <!-- ── ESP32 MCU BOARD ── -->
+    <g id="esp32Main" transform="translate(180, 80)">
+      <path d="M 0 45 L 120 -15 L 180 15 L 60 75 Z" fill="url(#mcuEsp)" stroke="#38bdf8" stroke-width="2"/>
+      <path d="M 40 25 L 105 -5 L 135 10 L 70 40 Z" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="65" y="24" fill="#0f172a" font-family="monospace" font-size="8" font-weight="bold" transform="rotate(-26, 65, 24)">ESP32 WiFi</text>
+      <circle cx="85" cy="50" r="3" fill="#ef4444" filter="url(#cyanNeon)"/>
+      <circle cx="98" cy="44" r="3" fill="#3b82f6" filter="url(#cyanNeon)"/>
+    </g>
+
+    <!-- ── 0.96" OLED TELEMETRY DISPLAY ── -->
+    <g id="oledTelemetry" transform="translate(320, 20)">
+      <path d="M 0 40 L 90 -2 L 150 26 L 60 68 Z" fill="#091b29" stroke="#0ea5e9" stroke-width="2"/>
+      <path d="M 12 36 L 82 -2 L 138 24 L 68 62 Z" fill="#020810" stroke="#38bdf8" stroke-width="1.5"/>
+      <g filter="url(#cyanNeon)">
+        <text x="40" y="22" fill="#38bdf8" font-family="monospace" font-size="9" font-weight="900" transform="rotate(-24, 40, 22)">IOT TELEMETRY</text>
+        <text x="50" y="34" fill="#10b981" font-family="monospace" font-size="8" font-weight="bold" transform="rotate(-24, 50, 34)">T: 28.4°C H: 58%</text>
+        <path d="M 35 44 L 55 38 L 70 42 L 85 30 L 105 35" fill="none" stroke="#38bdf8" stroke-width="2"/>
+      </g>
+    </g>
+
+    <!-- ── DHT22 TEMPERATURE & HUMIDITY SENSOR (White Grid Body) ── -->
+    <g id="dht22" transform="translate(140, 160)">
+      <path d="M 0 35 L 45 10 L 70 25 L 25 50 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+      <path d="M 0 35 L 0 50 L 25 65 L 25 50 Z" fill="#cbd5e1"/>
+      <path d="M 25 50 L 25 65 L 70 40 L 70 25 Z" fill="#94a3b8"/>
+      <!-- Grid holes -->
+      <line x1="15" y1="36" x2="45" y2="20" stroke="#64748b" stroke-width="2"/>
+      <line x1="20" y1="42" x2="50" y2="26" stroke="#64748b" stroke-width="2"/>
+    </g>
+
+    <!-- ── MQ-2 GAS / SMOKE SENSOR (Stainless Steel Mesh Cap) ── -->
+    <g id="mq2Sensor" transform="translate(370, 150)">
+      <!-- Octagonal / Circular base -->
+      <ellipse cx="25" cy="20" rx="20" ry="12" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5"/>
+      <!-- Mesh cylinder -->
+      <ellipse cx="25" cy="10" rx="16" ry="9" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1.5"/>
+      <path d="M 9 10 L 9 20 C 9 28, 41 28, 41 20 L 41 10 Z" fill="#64748b"/>
+    </g>
+
+    <!-- ── RGB NEOPIXEL RING (Circular 8-LED Ring with Spectrum Glow) ── -->
+    <g id="rgbRing" transform="translate(230, 210)">
+      <ellipse cx="40" cy="25" rx="36" ry="20" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+      <ellipse cx="40" cy="25" rx="22" ry="12" fill="#020617"/>
+      <!-- Glowing LEDs -->
+      <circle cx="20" cy="18" r="3" fill="#ef4444" filter="url(#cyanNeon)"/>
+      <circle cx="35" cy="12" r="3" fill="#f59e0b" filter="url(#cyanNeon)"/>
+      <circle cx="50" cy="14" r="3" fill="#10b981" filter="url(#emeraldNeon)"/>
+      <circle cx="65" cy="22" r="3" fill="#06b6d4" filter="url(#cyanNeon)"/>
+      <circle cx="60" cy="32" r="3" fill="#3b82f6" filter="url(#cyanNeon)"/>
+      <circle cx="45" cy="38" r="3" fill="#8b5cf6" filter="url(#cyanNeon)"/>
+      <circle cx="30" cy="36" r="3" fill="#ec4899" filter="url(#cyanNeon)"/>
+    </g>
+
+    <!-- Rainbow Jumper Wires Connecting Modules -->
+    <path d="M 170 180 C 130 140, 160 110, 200 95" stroke="#ef4444" stroke-width="2.5" fill="none"/>
+    <path d="M 180 185 C 140 145, 170 115, 210 100" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
+    <path d="M 270 95 C 290 60, 310 50, 340 45" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
+    <path d="M 280 100 C 310 120, 350 140, 380 155" stroke="#10b981" stroke-width="2.5" fill="none"/>
+  </g>
+
+  <!-- 4. HUD Blueprint Overlay & Specifications -->
+  <g id="hudTitle" transform="translate(50, 60)">
+    <rect x="0" y="0" width="340" height="74" rx="12" fill="#030712" fill-opacity="0.8" stroke="#1e293b" stroke-width="1.5"/>
+    <circle cx="20" cy="24" r="5" fill="#06b6d4" filter="url(#cyanNeon)"/>
+    <text x="34" y="28" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="14" font-weight="900" letter-spacing="1">SMART IOT MAKER STATION</text>
+    <text x="34" y="48" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">ESP32 SENSOR HUB • 3D CAD BLUEPRINT</text>
+    <text x="34" y="62" fill="#94a3b8" font-family="monospace" font-size="9">MQTT / HTTP TELEMETRY • MULTI-SENSOR BUS</text>
+  </g>
+
+  <g id="hudSpecs" transform="translate(730, 60)">
+    <rect x="0" y="0" width="244" height="110" rx="12" fill="#030712" fill-opacity="0.8" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="16" y="24" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="900">HARDWARE STACK</text>
+    <text x="16" y="46" fill="#cbd5e1" font-family="sans-serif" font-size="11">▸ ESP32 NodeMCU WiFi + BLE</text>
+    <text x="16" y="66" fill="#cbd5e1" font-family="sans-serif" font-size="11">▸ DHT22 Temp &amp; Humidity</text>
+    <text x="16" y="86" fill="#cbd5e1" font-family="sans-serif" font-size="11">▸ MQ-2 Combustible Gas Sensor</text>
+    <text x="16" y="102" fill="#cbd5e1" font-family="sans-serif" font-size="11">▸ 0.96" OLED + NeoPixel Ring</text>
+  </g>
+
+  <!-- Technical Pointer 1: OLED -->
+  <g transform="translate(600, 380)">
+    <circle cx="0" cy="0" r="4" fill="#38bdf8" filter="url(#cyanNeon)"/>
+    <polyline points="0,0 50,-40 140,-40" stroke="#38bdf8" stroke-width="1.5" fill="none"/>
+    <text x="50" y="-48" fill="#38bdf8" font-family="monospace" font-size="10" font-weight="bold">OLED I2C TELEMETRY</text>
+    <text x="50" y="-36" fill="#94a3b8" font-family="monospace" font-size="9">128×64 Real-time graph</text>
+  </g>
+
+  <!-- Technical Pointer 2: DHT22 -->
+  <g transform="translate(320, 520)">
+    <circle cx="0" cy="0" r="4" fill="#10b981" filter="url(#emeraldNeon)"/>
+    <polyline points="0,0 -40,40 -120,40" stroke="#10b981" stroke-width="1.5" fill="none"/>
+    <text x="-120" y="32" fill="#34d399" font-family="monospace" font-size="10" font-weight="bold">DHT22 SENSOR</text>
+    <text x="-120" y="44" fill="#94a3b8" font-family="monospace" font-size="9">Calibrated environmental probe</text>
+  </g>
+
+  <!-- Bottom Brand -->
+  <g transform="translate(50, 950)">
+    <text x="0" y="0" fill="#475569" font-family="monospace" font-size="11" letter-spacing="2">GO ROBO AI SYSTEM ARCHITECT • HIGH FIDELITY CONCEPT BLUEPRINT</text>
+  </g>
+  <g transform="translate(850, 950)">
+    <text x="0" y="0" fill="#06b6d4" font-family="monospace" font-size="11" font-weight="bold">INTERNET OF THINGS</text>
+  </g>
+</svg>

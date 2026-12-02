@@ -35,14 +35,23 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  // Catalog loading order (first success wins):
-  //   1. Static CDN snapshot (/data/catalog/*) — fast, free, no API hit.
-  //   2. Live API full list — fallback when no snapshot exists yet.
-  //   3. Bundled list — already rendered while loading; kept on total failure.
+  // Catalog loading order:
+  //   1. Live API / Supabase catalog — reflects live price & stock edits.
+  //   2. Static CDN snapshot (/data/catalog/*) — offline / fast fallback.
+  //   3. Bundled list — already rendered while loading; fallback on failure.
   useEffect(() => {
     let cancelled = false
 
     async function load() {
+      // 1. Try live API (connected to Supabase)
+      const apiItems = await fetchItems()
+      if (!cancelled && apiItems?.length) {
+        setItems(apiItems)
+        setSource("api")
+        return
+      }
+
+      // 2. Fall back to static catalog snapshot
       const staticProducts = await loadStaticCatalog()
       if (!cancelled && staticProducts?.length) {
         setItems(staticProducts)
@@ -50,11 +59,8 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
         return
       }
 
-      const apiItems = await fetchItems()
-      if (!cancelled && apiItems?.length) {
-        setItems(apiItems)
-        setSource("api")
-      } else if (!cancelled) {
+      // 3. Fall back to bundled catalog
+      if (!cancelled) {
         setSource("bundled")
       }
     }

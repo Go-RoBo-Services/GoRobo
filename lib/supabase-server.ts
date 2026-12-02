@@ -1,0 +1,269 @@
+import fs from "fs"
+import path from "path"
+import { cookies } from "next/headers"
+import { createServerClient } from "@supabase/ssr"
+import { createClient as createSupabaseClient, type SupabaseClient, type User } from "@supabase/supabase-js"
+import {
+  type UserProfile,
+  type MarketingSubscriber,
+  isSupabaseCloudConfigured,
+} from "./supabase"
+
+export { isSupabaseCloudConfigured }
+
+let cachedAdminClient: SupabaseClient | null = null
+
+/**
+ * Server-only Supabase admin client (uses SUPABASE_SERVICE_ROLE_KEY, bypasses RLS).
+ * NEVER import or call from `"use client"` modules.
+ */
+export function getSupabaseAdmin(): SupabaseClient {
+  if (typeof window !== "undefined") {
+    throw new Error("getSupabaseAdmin() cannot be called in the browser")
+  }
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || ""
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ""
+  if (!url || !serviceKey) {
+    throw new Error("SUPABASE_SERVICE_ROLE_KEY or NEXT_PUBLIC_SUPABASE_URL is not configured")
+  }
+  if (!cachedAdminClient) {
+    cachedAdminClient = createSupabaseClient(url, serviceKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    })
+  }
+  return cachedAdminClient
+}
+
+// ─── SSR Cookie-Based Client Factory ──────────────────────────────────────────
+
+/**
+ * Creates a server-side Supabase client that reads/writes session cookies via
+ * the Next.js cookie store using strict httpOnly/secure/sameSite="lax" attributes.
+ */
+export async function createSupabaseServerClient() {
+  const cookieStore = await cookies()
+  const isProd = process.env.NODE_ENV === "production"
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL || "",
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+      "",
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll()
+        },
+        setAll(cookiesToSet) {
+          try {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              cookieStore.set(name, value, {
+                ...options,
+                httpOnly: true,
+                sameSite: "lax",
+                secure: isProd,
+                path: options?.path || "/",
+              })
+            )
+          } catch {
+            // Route Handler / RSC read-only context — middleware/proxy handles refresh
+          }
+        },
+      },
+    }
+  )
+}
+
+// ─── Local Disk Persistence (Guaranteed Zero-Loss Fallback) ───────────────────
+
+function getStoragePath(filename: string): string {
+  const dir = path.join(process.cwd(), "data")
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true })
+  }
+  return path.join(dir, filename)
+}
+
+function readLocalJson<T>(filename: string): T[] {
+  try {
+    const file = getStoragePath(filename)
+    if (fs.existsSync(file)) {
+      const raw = fs.readFileSync(file, "utf-8")
+      return JSON.parse(raw) as T[]
+    }
+  } catch (err) {
+    console.warn(`[storage] Error reading ${filename}:`, err)
+  }
+  return []
+}
+
+function writeLocalJson<T>(filename: string, data: T[]): void {
+  try {
+    const file = getStoragePath(filename)
+    fs.writeFileSync(file, JSON.stringify(data, null, 2), "utf-8")
+  } catch (err) {
+    console.warn(`[storage] Error writing ${filename}:`, err)
+  }
+}
+
+// ─── Server-Side Sync & Marketing Helpers ─────────────────────────────────────
+
+export async function syncUserProfileAndMarketing(user: User): Promise<{
+  profile: UserProfile
+  subscriber: MarketingSubscriber
+  source: "supabase" | "local_hybrid"
+}> {
+  const email = user.email || ""
+  const fullName =
+    user.user_metadata?.full_name ||
+    user.user_metadata?.name ||
+    email.split("@")[0] ||
+    "Go RoBo Maker"
+  const avatarUrl =
+    user.user_metadata?.avatar_url ||
+    user.user_metadata?.picture ||
+    `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(email)}`
+
+  const profile: UserProfile = {
+    id: user.id,
+    email,
+    full_name: fullName,
+    avatar_url: avatarUrl,
+    created_at: user.created_at || new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    role: "customer",
+  }
+
+  const subscriber: MarketingSubscriber = {
+    id: `sub_${user.id.slice(0, 8)}`,
+    user_id: user.id,
+    email,
+    full_name: fullName,
+    subscribed_at: new Date().toISOString(),
+    marketing_opt_in: true,
+    tags: ["google_oauth", "auto_sync"],
+  }
+
+  // 1. Immediately persist to local zero-loss database
+  try {
+    const users = readLocalJson<UserProfile>("users.json")
+    const existingUserIdx = users.findIndex((u) => u.id === profile.id || u.email === profile.email)
+    if (existingUserIdx >= 0) {
+      users[existingUserIdx] = { ...users[existingUserIdx], ...profile }
+    } else {
+      users.push(profile)
+    }
+    writeLocalJson("users.json", users)
+
+    const subscribers = readLocalJson<MarketingSubscriber>("marketing_subscribers.json")
+    const existingSubIdx = subscribers.findIndex((s) => s.email.toLowerCase() === email.toLowerCase())
+    if (existingSubIdx >= 0) {
+      subscribers[existingSubIdx] = {
+        ...subscribers[existingSubIdx],
+        full_name: fullName,
+        user_id: user.id,
+        marketing_opt_in: true,
+      }
+    } else {
+      subscribers.push(subscriber)
+    }
+    writeLocalJson("marketing_subscribers.json", subscribers)
+    console.log(`[marketing-sync] Saved ${email} to local database (${subscribers.length} total subscribers)`)
+  } catch (err) {
+    console.warn("[marketing-sync] Local save error:", err)
+  }
+
+  // 2. Attempt cloud Supabase sync in background if configured
+  let source: "supabase" | "local_hybrid" = "local_hybrid"
+  if (isSupabaseCloudConfigured()) {
+    try {
+      await attemptSupabaseSync(profile, subscriber)
+      source = "supabase"
+      console.log(`[marketing-sync] ✅ Cloud sync successful for ${email}`)
+    } catch (err: any) {
+      console.warn(`[marketing-sync] Cloud sync failed (${err.message}), using local fallback`)
+    }
+  }
+
+  return { profile, subscriber, source }
+}
+
+async function attemptSupabaseSync(profile: UserProfile, subscriber: MarketingSubscriber) {
+  const admin = getSupabaseAdmin()
+  const timeoutMs = 5000
+  const withTimeout = <T>(promise: PromiseLike<T>): Promise<T> =>
+    Promise.race([
+      Promise.resolve(promise),
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error(`Supabase sync timed out after ${timeoutMs}ms`)), timeoutMs)
+      ),
+    ])
+
+  const { error: userErr } = await withTimeout(
+    admin.from("users").upsert(
+      {
+        id: profile.id,
+        email: profile.email,
+        full_name: profile.full_name,
+        avatar_url: profile.avatar_url,
+        last_sign_in_at: new Date().toISOString(),
+      },
+      { onConflict: "id" }
+    )
+  )
+  if (userErr) throw new Error(`users upsert: ${userErr.message}`)
+
+  const { error: subErr } = await withTimeout(
+    admin.from("marketing_subscribers").upsert(
+      {
+        user_id: subscriber.user_id,
+        email: subscriber.email,
+        full_name: subscriber.full_name,
+        marketing_opt_in: true,
+      },
+      { onConflict: "email" }
+    )
+  )
+  if (subErr) throw new Error(`marketing_subscribers upsert: ${subErr.message}`)
+
+  console.log(`[supabase-sync] ✅ Synced ${profile.email} → public.users + public.marketing_subscribers`)
+}
+
+export async function getMarketingSubscribers(): Promise<MarketingSubscriber[]> {
+  const localList = readLocalJson<MarketingSubscriber>("marketing_subscribers.json")
+  return localList.filter((s) => s.marketing_opt_in)
+}
+
+export async function subscribeToMarketing(
+  email: string,
+  fullName?: string,
+  userId?: string
+): Promise<MarketingSubscriber> {
+  const normEmail = email.trim().toLowerCase()
+  const subscriber: MarketingSubscriber = {
+    id: `sub_${Date.now()}`,
+    user_id: userId || null,
+    email: normEmail,
+    full_name: fullName || normEmail.split("@")[0],
+    subscribed_at: new Date().toISOString(),
+    marketing_opt_in: true,
+    tags: ["web_newsletter"],
+  }
+
+  const subscribers = readLocalJson<MarketingSubscriber>("marketing_subscribers.json")
+  const idx = subscribers.findIndex((s) => s.email.toLowerCase() === normEmail)
+  if (idx >= 0) {
+    subscribers[idx] = {
+      ...subscribers[idx],
+      full_name: fullName || subscribers[idx].full_name,
+      marketing_opt_in: true,
+    }
+  } else {
+    subscribers.push(subscriber)
+  }
+  writeLocalJson("marketing_subscribers.json", subscribers)
+
+  return subscriber
+}

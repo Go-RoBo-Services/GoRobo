@@ -7,9 +7,6 @@ import {
   ArrowUpDown,
   ChevronLeft,
   ChevronRight,
-  GitFork,
-  Heart,
-  History,
   Info,
   LayoutGrid,
   List,
@@ -18,7 +15,10 @@ import {
   MessageCircle,
   Radio,
   SearchX,
+  Sparkles,
+  Zap,
 } from "lucide-react"
+import { rankProductsSemantically, detectConcepts } from "@/lib/semantic-search"
 import {
   Badge,
   Button,
@@ -44,9 +44,37 @@ import { CartButton, FloatingCartButton } from "@/components/cart-button"
 import { PromoStrip } from "@/components/promo-strip"
 import { GoRoboLogo } from "@/components/gorobo-logo"
 import { useCatalog } from "@/components/catalog-context"
+import { useDeliveryLocation } from "@/components/location/DeliveryLocationContext"
 import { type Product } from "@/lib/products"
-import { CONTACT_EMAIL, CONTACT_PHONE, WHATSAPP_CHANNEL_URL, buildGeneralInquiryUrl } from "@/lib/contact"
-import { GITHUB_REPO_URL } from "@/lib/site"
+import dynamic from "next/dynamic"
+import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  WHATSAPP_CHANNEL_URL,
+  buildComponentRequestUrl,
+  buildGeneralInquiryUrl,
+} from "@/lib/contact"
+
+const MotionHomePage = dynamic(
+  () => import("@/components/motion-home/MotionHomePage").then((mod) => mod.MotionHomePage),
+  {
+    ssr: true,
+    loading: () => (
+      <div className="w-full min-h-[240px] flex items-center justify-center bg-black/30">
+        <div className="size-6 rounded-full border-2 border-emerald-500/30 border-t-emerald-500 animate-spin" />
+      </div>
+    ),
+  }
+)
+import { motion, AnimatePresence } from "framer-motion"
+import { PcbBackground } from "@/components/motion/PcbBackground"
+import { SlotCounter } from "@/components/motion/SlotCounter"
+import { MagneticButton } from "@/components/motion/MagneticButton"
+import { SearchInputFocusWave } from "@/components/motion/SearchInputFocusWave"
+import { ShimmerProgressBar } from "@/components/motion/ShimmerProgressBar"
+import { AnimatedFab } from "@/components/motion/AnimatedFab"
+import { ExplodedHardwareHero } from "@/components/motion/ExplodedHardwareHero"
+import { useExpressMode } from "@/components/motion/ExpressModeContext"
 
 const PAGE_SIZE = 12
 
@@ -59,55 +87,119 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "name-asc", label: "Name: A to Z" },
 ]
 
+export const SEMANTIC_CHIPS = [
+  { label: "🎯 Obstacle Distance", query: "obstacle distance sensor" },
+  { label: "⚡ Drone ESCs", query: "quadcopter speed controller" },
+  { label: "🌡️ Temp & Weather", query: "temperature humidity sensor" },
+  { label: "📡 WiFi & Bluetooth", query: "wifi bluetooth microcontroller" },
+  { label: "🤖 Motor Drivers", query: "high power motor driver" },
+  { label: "📷 Camera & Vision", query: "camera module vision" },
+  { label: "💧 Soil & Water Pump", query: "soil moisture water pump" },
+  { label: "🔋 18650 & LiPo", query: "lipo battery charger bms" },
+]
+
+function sortProductList(list: Product[], sort: SortKey): Product[] {
+  switch (sort) {
+    case "price-asc":
+      return [...list].sort((a, b) => a.price - b.price)
+    case "price-desc":
+      return [...list].sort((a, b) => b.price - a.price)
+    case "name-asc":
+      return [...list].sort((a, b) => a.name.localeCompare(b.name))
+    default:
+      return list
+  }
+}
+
 export function Catalog() {
   const router = useRouter()
   const { activeCategory, setActiveCategory, items } = useCatalog()
   const [query, setQuery] = useState("")
+  const [debouncedQuery, setDebouncedQuery] = useState("")
   const [sort, setSort] = useState<SortKey>("featured")
   const [view, setView] = useState<"grid" | "list">("grid")
   const [inStockOnly, setInStockOnly] = useState(false)
+  const [isSemantic, setIsSemantic] = useState(true)
   const [page, setPage] = useState(1)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [selected, setSelected] = useState<Product | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [sortOpen, setSortOpen] = useState(false)
   const [filterOpen, setFilterOpen] = useState(false)
+  const [isSearchFocused, setIsSearchFocused] = useState(false)
+  const [categoryScanKey, setCategoryScanKey] = useState(0)
+  const { scanTrigger, isExpressPreview } = useExpressMode()
+  const { etaFormatted, openLocationModal } = useDeliveryLocation()
+
+  useEffect(() => {
+    setCategoryScanKey((k) => k + 1)
+  }, [activeCategory])
 
   const itemCategories = useMemo(
     () => Array.from(new Set(items.map((p) => p.category))).sort(),
     [items]
   )
 
-  // Brief skeleton on first mount to showcase loading state.
+  // Debounce search query to keep typing buttery-smooth without main-thread stalling
   useEffect(() => {
-    const t = setTimeout(() => setLoading(false), 450)
+    const t = setTimeout(() => setDebouncedQuery(query), 120)
     return () => clearTimeout(t)
-  }, [])
+  }, [query])
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    const list = items.filter((p) => {
-      const matchesQuery = q === "" || p.name.toLowerCase().includes(q)
-      const matchesCategory = activeCategory === null || p.category === activeCategory
-      const matchesStock = !inStockOnly || p.inStock
-      return matchesQuery && matchesCategory && matchesStock
-    })
+  const { filtered, matchReasons, activeConceptNames } = useMemo(() => {
+    const q = debouncedQuery.trim()
+    const reasonMap = new Map<string, string>()
 
-    switch (sort) {
-      case "price-asc":
-        return [...list].sort((a, b) => a.price - b.price)
-      case "price-desc":
-        return [...list].sort((a, b) => b.price - a.price)
-      case "name-asc":
-        return [...list].sort((a, b) => a.name.localeCompare(b.name))
-      default:
-        return list
+    if (!q) {
+      const list = items.filter((p) => {
+        const matchesCategory = activeCategory === null || p.category === activeCategory
+        const matchesStock = !inStockOnly || p.inStock
+        return matchesCategory && matchesStock
+      })
+      return {
+        filtered: sortProductList(list, sort),
+        matchReasons: reasonMap,
+        activeConceptNames: [],
+      }
     }
-  }, [query, activeCategory, inStockOnly, sort, items])
+
+    if (isSemantic) {
+      const ranked = rankProductsSemantically(items, q, {
+        categoryFilter: activeCategory,
+        inStockOnly,
+        limit: 300,
+      })
+      for (const r of ranked) {
+        if (r.matchReason) reasonMap.set(r.item.id, r.matchReason)
+      }
+      const list = ranked.map((r) => r.item)
+      // When sort is 'featured', maintain semantic relevance ordering
+      const sorted = sort === "featured" ? list : sortProductList(list, sort)
+      const detected = detectConcepts(q).map((c) => c.label)
+      return {
+        filtered: sorted,
+        matchReasons: reasonMap,
+        activeConceptNames: detected,
+      }
+    } else {
+      const qLower = q.toLowerCase()
+      const list = items.filter((p) => {
+        const matchesQuery = p.name.toLowerCase().includes(qLower) || p.category.toLowerCase().includes(qLower)
+        const matchesCategory = activeCategory === null || p.category === activeCategory
+        const matchesStock = !inStockOnly || p.inStock
+        return matchesQuery && matchesCategory && matchesStock
+      })
+      return {
+        filtered: sortProductList(list, sort),
+        matchReasons: reasonMap,
+        activeConceptNames: [],
+      }
+    }
+  }, [debouncedQuery, isSemantic, activeCategory, inStockOnly, sort, items])
 
   useEffect(() => {
     setPage(1)
-  }, [query, activeCategory, inStockOnly, sort])
+  }, [debouncedQuery, activeCategory, inStockOnly, sort])
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
@@ -115,7 +207,16 @@ export function Catalog() {
   const paged = filtered.slice(start, start + PAGE_SIZE)
   const shownCount = Math.min(start + PAGE_SIZE, filtered.length)
 
-  const countFor = (category: string) => items.filter((p) => p.category === category).length
+  const categoryCounts = useMemo(() => {
+    const map = new Map<string, number>()
+    for (let i = 0; i < items.length; i++) {
+      const cat = items[i].category
+      map.set(cat, (map.get(cat) || 0) + 1)
+    }
+    return map
+  }, [items])
+
+  const countFor = (category: string) => categoryCounts.get(category) ?? 0
 
   const openProduct = (p: Product) => {
     setSelected(p)
@@ -131,7 +232,8 @@ export function Catalog() {
 
   return (
     <div>
-      <header className="bg-background">
+      <header className="relative bg-background overflow-hidden border-b border-border/40">
+        <PcbBackground />
         <div className="flex flex-col gap-4 px-4 pt-2 pb-4 sm:px-6 sm:mr-8">
           <PageHeader
             icon={<GoRoboLogo className="h-7 w-auto" />}
@@ -139,8 +241,19 @@ export function Catalog() {
             meta={
               <div className="flex items-center gap-2">
                 <Badge variant="info" size="sm">
-                  {items.length} components
+                  <SlotCounter value={items.length} suffix="components" />
                 </Badge>
+                <button
+                  type="button"
+                  onClick={openLocationModal}
+                  className="cursor-pointer"
+                  title="Click to check dynamic minutes & nearest dark store"
+                >
+                  <Badge variant="warning" size="sm" className="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400 hover:scale-105 transition-transform">
+                    <Zap className="size-3 fill-amber-500 text-amber-500" />
+                    {etaFormatted}
+                  </Badge>
+                </button>
                 <Badge variant="purple" size="sm" className="hidden sm:inline-flex">
                   {itemCategories.length} categories
                 </Badge>
@@ -151,31 +264,31 @@ export function Catalog() {
             }
             actions={
               <div className="flex items-center gap-2">
-                <ThemeSwitcher />
-                <CartButton />
-                <ResponsiveButton
-                  icon={<Radio className="size-4 shrink-0" aria-hidden="true" />}
-                  label="Channel"
-                  aria-label="Join the Go RoBo channel for updates and offers"
-                  onClick={() => window.open(WHATSAPP_CHANNEL_URL, "_blank", "noopener,noreferrer")}
-                />
-                <Button
-                  variant="outline"
-                  size="icon-sm"
-                  aria-label="Open Source on GitFork"
-                  title="Open Source on GitFork"
-                  onClick={() => window.open(GITHUB_REPO_URL, "_blank", "noopener,noreferrer")}
-                >
-                  <GitFork className="size-4" aria-hidden="true" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon-sm"
-                  aria-label={`Email Go RoBo at ${CONTACT_EMAIL}`}
-                  onClick={() => window.open(`mailto:${CONTACT_EMAIL}`)}
-                >
-                  <Mail className="size-4" aria-hidden="true" />
-                </Button>
+                <MagneticButton>
+                  <ThemeSwitcher />
+                </MagneticButton>
+                <MagneticButton>
+                  <CartButton />
+                </MagneticButton>
+                <MagneticButton sonar={true}>
+                  <ResponsiveButton
+                    icon={<Radio className="size-4 shrink-0 text-emerald-500 animate-pulse" aria-hidden="true" />}
+                    label="Channel"
+                    aria-label="Join the Go RoBo channel for updates and offers"
+                    onClick={() => window.open(WHATSAPP_CHANNEL_URL, "_blank", "noopener,noreferrer")}
+                    className="border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20"
+                  />
+                </MagneticButton>
+                <MagneticButton>
+                  <Button
+                    variant="outline"
+                    size="icon-sm"
+                    aria-label={`Email Go RoBo at ${CONTACT_EMAIL}`}
+                    onClick={() => window.open(`mailto:${CONTACT_EMAIL}`)}
+                  >
+                    <Mail className="size-4" aria-hidden="true" />
+                  </Button>
+                </MagneticButton>
               </div>
             }
           />
@@ -183,37 +296,67 @@ export function Catalog() {
         </div>
       </header>
 
-      <main className="px-4 pt-0 pb-6 sm:px-6 sm:mr-8">
+      {/* High-Impact Motion Home Page & Connected Robotics Stack */}
+      <MotionHomePage />
+
+      <main id="catalog-section" className="relative px-4 pt-6 pb-6 sm:px-6 sm:mr-8 scroll-mt-6">
+        <div className="relative z-10">
         <SectionHeader
           title="Browse Components"
           subtitle="Filter, sort and inquire about any part"
         />
 
-        <div className="mt-4 flex items-center gap-2">
-          <ViewModeToggle
-            value={view}
-            onChange={(k) => setView(k as "grid" | "list")}
-            options={[
-              { key: "grid", icon: <LayoutGrid className="size-4" />, label: "Grid" },
-              { key: "list", icon: <List className="size-4" />, label: "List" },
-            ]}
-          />
-          <div className="min-w-0 flex-1">
-            <SearchInput
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search products by title..."
-              aria-label="Search products by title"
+        <div className="mt-3">
+          <ExplodedHardwareHero />
+        </div>
+
+        <div className="mt-4 flex flex-col gap-2.5">
+          <div className="flex items-center gap-2">
+            <ViewModeToggle
+              value={view}
+              onChange={(k) => setView(k as "grid" | "list")}
+              options={[
+                { key: "grid", icon: <LayoutGrid className="size-4" />, label: "Grid" },
+                { key: "list", icon: <List className="size-4" />, label: "List" },
+              ]}
             />
-          </div>
-          <FilterMenu
-            open={sortOpen}
-            onOpenChange={setSortOpen}
-            icon={<ArrowUpDown className="size-4" aria-hidden="true" />}
-            label="Sort products"
-            active={sort !== "featured"}
-          >
+            <div className="min-w-0 flex-1">
+              <SearchInputFocusWave isFocused={isSearchFocused}>
+                <SearchInput
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onFocus={() => setIsSearchFocused(true)}
+                  onBlur={() => setIsSearchFocused(false)}
+                  placeholder={
+                    isSemantic
+                      ? "✨ Search by concept, use-case or part (e.g. 'drone speed controller', 'distance sensor')..."
+                      : "Search products by title..."
+                  }
+                  aria-label="Search products"
+                />
+              </SearchInputFocusWave>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsSemantic(!isSemantic)}
+              className={`flex h-9 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-all cursor-pointer ${
+                isSemantic
+                  ? "border-purple-500/40 bg-purple-500/15 text-purple-700 dark:text-purple-300 shadow-xs ring-1 ring-purple-500/30"
+                  : "border-border bg-secondary/40 text-muted-foreground hover:bg-secondary hover:text-foreground"
+              }`}
+              title={isSemantic ? "Semantic AI Search Active" : "Enable Semantic AI Search"}
+            >
+              <Sparkles className={`size-3.5 ${isSemantic ? "text-purple-600 dark:text-purple-400 animate-pulse" : "text-muted-foreground"}`} />
+              <span className="hidden sm:inline">Semantic AI</span>
+            </button>
+            <FilterMenu
+              open={sortOpen}
+              onOpenChange={setSortOpen}
+              icon={<ArrowUpDown className="size-4" aria-hidden="true" />}
+              label="Sort products"
+              active={sort !== "featured"}
+            >
             <div className="flex flex-col gap-1.5">
               <Label>Sort by</Label>
               <div className="-mx-1 flex flex-col gap-1 px-1">
@@ -272,6 +415,71 @@ export function Catalog() {
               </div>
             </div>
           </FilterMenu>
+          </div>
+
+          {/* Quick semantic discovery prompts */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+            <span className="shrink-0 text-muted-foreground text-[11px] font-medium flex items-center gap-1 mr-0.5">
+              <Sparkles className="size-3 text-purple-500" /> Prompts:
+            </span>
+            {SEMANTIC_CHIPS.map((chip) => (
+              <button
+                key={chip.label}
+                type="button"
+                onClick={() => {
+                  setQuery(chip.query)
+                  setIsSemantic(true)
+                  setPage(1)
+                }}
+                className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] transition-colors cursor-pointer ${
+                  query === chip.query
+                    ? "border-purple-500 bg-purple-500/20 text-purple-700 dark:text-purple-300 font-semibold"
+                    : "border-border/80 bg-background hover:bg-secondary/70 text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Semantic search match banner */}
+          {isSemantic && query.trim().length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-purple-500/30 bg-purple-500/10 px-3.5 py-2 text-xs text-foreground dark:border-purple-500/35 dark:bg-purple-500/15">
+              <div className="flex items-center gap-2">
+                <Sparkles className="size-4 shrink-0 text-purple-600 dark:text-purple-400 animate-pulse" />
+                <span>
+                  <strong>Semantic AI Search:</strong> found <strong>{filtered.length}</strong> matching components
+                  {activeConceptNames.length > 0 && (
+                    <span className="ml-1 text-muted-foreground">
+                      (Concept: <strong className="text-foreground">{activeConceptNames.slice(0, 2).join(", ")}</strong>)
+                    </span>
+                  )}
+                </span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <a
+                  href={buildComponentRequestUrl(debouncedQuery.trim() || query.trim())}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={
+                    filtered.length === 0
+                      ? "inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-xs transition-colors hover:bg-emerald-500"
+                      : "inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:text-emerald-300"
+                  }
+                >
+                  <MessageCircle className="size-3 shrink-0" aria-hidden="true" />
+                  <span>{filtered.length === 0 ? "WhatsApp to source" : "Not here? WhatsApp us"}</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  className="text-xs text-muted-foreground hover:text-foreground underline cursor-pointer"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {query.trim() === "" && (
@@ -281,6 +489,14 @@ export function Catalog() {
         )}
 
         <div className="my-5 h-px bg-border" role="separator" />
+
+        {/* Dynamic Market Pricing Notice for Microcontrollers, Motors & Sensors */}
+        <div className="mb-4 flex items-center gap-2.5 rounded-2xl border border-amber-500/25 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200">
+          <Info className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <span>
+            <strong>Market Pricing Notice:</strong> Component prices for <strong>Microcontrollers</strong>, <strong>Motors</strong>, and <strong>Sensors</strong> might vary dynamically based on semiconductor batch cycles and manufacturer availability.
+          </span>
+        </div>
 
         {loading ? (
           <SkeletonGrid />
@@ -296,28 +512,78 @@ export function Catalog() {
                 </Badge>
               )}
               <div className="ml-auto w-full max-w-[180px]">
-                <ProgressBar
+                <ShimmerProgressBar
                   value={shownCount}
                   max={filtered.length}
-                  color="emerald"
-                  size="sm"
                 />
               </div>
             </div>
 
-            {view === "grid" ? (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-                {paged.map((product) => (
-                  <ProductCard key={product.id} product={product} view="grid" onView={openProduct} />
-                ))}
-              </div>
-            ) : (
-              <div className="flex flex-col gap-3">
-                {paged.map((product) => (
-                  <ProductCard key={product.id} product={product} view="list" onView={openProduct} />
-                ))}
-              </div>
-            )}
+            <div className="relative">
+              {/* Category Filter Theme Scanline Wave */}
+              <AnimatePresence>
+                {categoryScanKey > 1 && (
+                  <motion.div
+                    key={`scan-${categoryScanKey}`}
+                    initial={{ x: "-100%", opacity: 0.85 }}
+                    animate={{ x: "200%", opacity: 0 }}
+                    transition={{ duration: 0.9, ease: "easeInOut" }}
+                    className="pointer-events-none absolute -top-2 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_16px_var(--theme-accent,rgba(16,185,129,0.8))] z-30"
+                    aria-hidden="true"
+                  />
+                )}
+              </AnimatePresence>
+
+              {/* Full-Catalog "Buzz 30-Min Express" Diagonal Amber Shockwave */}
+              <AnimatePresence>
+                {scanTrigger > 0 && (
+                  <motion.div
+                    key={`shockwave-${scanTrigger}`}
+                    initial={{ left: "-40%", opacity: 1 }}
+                    animate={{ left: "140%", opacity: 0 }}
+                    transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
+                    className="pointer-events-none absolute -inset-y-4 w-48 -skew-x-25 bg-gradient-to-r from-transparent via-amber-400/40 to-emerald-400/40 shadow-[0_0_35px_rgba(245,158,11,0.6)] z-40"
+                    aria-hidden="true"
+                  />
+                )}
+              </AnimatePresence>
+
+              {view === "grid" ? (
+                <motion.div
+                  layout
+                  className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
+                >
+                  <AnimatePresence mode="popLayout">
+                    {paged.map((product) => (
+                      <ProductCard
+                        key={product.id}
+                        product={product}
+                        view="grid"
+                        onView={openProduct}
+                        matchReason={matchReasons.get(product.id)}
+                      />
+                    ))}
+                  </AnimatePresence>
+                </motion.div>
+              ) : (
+                <motion.div
+                  layout
+                  className="flex flex-col gap-3"
+                >
+                  <AnimatePresence mode="popLayout">
+                    {paged.map((product) => (
+                      <ProductCard
+                        key={product.id}
+                        product={product}
+                        view="list"
+                        onView={openProduct}
+                        matchReason={matchReasons.get(product.id)}
+                      />
+                    ))}
+                  </AnimatePresence>
+                </motion.div>
+              )}
+            </div>
 
             {totalPages > 1 && (
               <Pagination
@@ -329,10 +595,35 @@ export function Catalog() {
                 }}
               />
             )}
+
+            {debouncedQuery.trim().length > 0 && (
+              <div className="mt-6 flex flex-col items-start justify-between gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 px-4 py-3.5 sm:flex-row sm:items-center">
+                <div className="min-w-0 text-xs sm:text-sm">
+                  <p className="font-semibold text-foreground">
+                    Didn&apos;t find the exact component for &ldquo;{debouncedQuery.trim()}&rdquo;?
+                  </p>
+                  <p className="text-muted-foreground">
+                    Chat with our team on WhatsApp &mdash; we&apos;ll source it or arrange a compatible part right away.
+                  </p>
+                </div>
+                <a
+                  href={buildComponentRequestUrl(debouncedQuery.trim())}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-emerald-500/20 transition-colors hover:bg-emerald-500"
+                >
+                  <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
+                  <span>Request on WhatsApp</span>
+                </a>
+              </div>
+            )}
           </>
         ) : (
           <View className="rounded-lg border border-dashed border-border py-6">
-            <EmptyStateBlock onReset={resetFilters} />
+            <EmptyStateBlock
+              onReset={resetFilters}
+              query={debouncedQuery.trim() || query.trim()}
+            />
           </View>
         )}
 
@@ -348,71 +639,45 @@ export function Catalog() {
           >
             <Info className="size-5" aria-hidden="true" />
           </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Hall of Fame"
-            title="Hall of Fame"
-            onClick={() => router.push("/hall-of-fame")}
-          >
-            <Heart className="size-5" aria-hidden="true" />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Changelog"
-            title="Changelog"
-            onClick={() => router.push("/changelog")}
-          >
-            <History className="size-5" aria-hidden="true" />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Open Source on GitHub"
-            title="Open Source on GitHub"
-            onClick={() => window.open(GITHUB_REPO_URL, "_blank", "noopener,noreferrer")}
-          >
-            <GitFork className="size-5" aria-hidden="true" />
-          </Button>
         </nav>
 
-        <View className="flex flex-col items-center gap-2 py-4 pb-24 text-center sm:pb-4">
+        <View className="flex flex-col items-center gap-1.5 py-4 pb-24 text-center sm:pb-4">
           <Text className="text-sm font-medium text-foreground">Go RoBo &mdash; Robotics &amp; DIY Electronics</Text>
+          <Text className="text-xs font-semibold text-foreground/75">A Unit of SHREE GROUPS OF COMPANIES</Text>
           <Text className="text-xs text-muted-foreground">
             {CONTACT_PHONE} &middot; {CONTACT_EMAIL}
           </Text>
         </View>
+        </div>
       </main>
 
       <FloatingCartButton />
 
-      <FabSpeedDial
-        position="bottom-right"
+      <AnimatedFab
         actions={[
           {
-            icon: <MessageCircle className="size-5" />,
+            icon: <MessageCircle className="size-5 text-emerald-500" />,
             label: "WhatsApp",
-            onPress: () => window.open(buildGeneralInquiryUrl(), "_blank", "noopener,noreferrer"),
-            variant: "primary",
+            onClick: () => window.open(buildGeneralInquiryUrl(), "_blank", "noopener,noreferrer"),
+            colorClass: "hover:bg-emerald-500/15",
           },
           {
-            icon: <Radio className="size-5" />,
+            icon: <Radio className="size-5 text-cyan-500" />,
             label: "Join Channel",
-            onPress: () => window.open(WHATSAPP_CHANNEL_URL, "_blank", "noopener,noreferrer"),
-            variant: "info",
+            onClick: () => window.open(WHATSAPP_CHANNEL_URL, "_blank", "noopener,noreferrer"),
+            colorClass: "hover:bg-cyan-500/15",
           },
           {
-            icon: <Mail className="size-5" />,
+            icon: <Mail className="size-5 text-amber-500" />,
             label: "Email",
-            onPress: () => window.open(`mailto:${CONTACT_EMAIL}`),
-            variant: "info",
+            onClick: () => window.open(`mailto:${CONTACT_EMAIL}`),
+            colorClass: "hover:bg-amber-500/15",
           },
           {
-            icon: <ArrowUp className="size-5" />,
+            icon: <ArrowUp className="size-5 text-foreground" />,
             label: "Back to top",
-            onPress: () => window.scrollTo({ top: 0, behavior: "smooth" }),
-            variant: "secondary",
+            onClick: () => window.scrollTo({ top: 0, behavior: "smooth" }),
+            colorClass: "hover:bg-secondary",
           },
         ]}
       />
@@ -541,7 +806,8 @@ function SkeletonGrid() {
   )
 }
 
-function EmptyStateBlock({ onReset }: { onReset: () => void }) {
+function EmptyStateBlock({ onReset, query }: { onReset: () => void; query: string }) {
+  const trimmed = query.trim()
   return (
     <EmptyState
       icon={
@@ -550,11 +816,28 @@ function EmptyStateBlock({ onReset }: { onReset: () => void }) {
         </IconBadge>
       }
       title="No products found"
-      description="Try a different search term or category."
+      description={
+        trimmed
+          ? `We couldn't find "${trimmed}" in our current online catalog — message us on WhatsApp and we'll arrange it for you!`
+          : "Try a different search term or category."
+      }
       action={
-        <Button variant="outline" size="sm" onClick={onReset}>
-          Reset filters
-        </Button>
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <a
+            href={buildComponentRequestUrl(trimmed)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex max-w-full items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-emerald-500/20 transition-colors hover:bg-emerald-500"
+          >
+            <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">
+              {trimmed ? `Request "${trimmed}" on WhatsApp` : "Request a component on WhatsApp"}
+            </span>
+          </a>
+          <Button variant="outline" size="sm" onClick={onReset}>
+            Reset filters
+          </Button>
+        </div>
       }
     />
   )

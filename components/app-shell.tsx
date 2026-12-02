@@ -3,14 +3,31 @@
 import { usePathname } from "next/navigation"
 import { CatalogProvider, useCatalog } from "@/components/catalog-context"
 import { CartProvider } from "@/components/cart-context"
+import { AuthProvider } from "@/components/auth-context"
+import { FlyToCartProvider } from "@/components/motion/FlyToCartContext"
+import { HoveredProductProvider } from "@/components/motion/HoveredProductContext"
+import { ExpressModeProvider } from "@/components/motion/ExpressModeContext"
+import { HardwareAssemblyCanvas } from "@/components/motion/HardwareAssemblyCanvas"
 import { SiteSidebar } from "@/components/site-sidebar"
+import { ChatBotWidget } from "@/components/ChatBotWidget"
+import { AuthModal } from "@/components/AuthModal"
+import { DeliveryLocationProvider } from "@/components/location/DeliveryLocationContext"
+import { BlinkitLocationHeader } from "@/components/location/BlinkitLocationHeader"
+import { LocationPickerModal } from "@/components/location/LocationPickerModal"
+import { VoiceAgentProvider } from "@/components/voice/VoiceAgentContext"
+import { FloatingVoiceButton } from "@/components/voice/FloatingVoiceButton"
 
 function ShellInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { activeCategory, setActiveCategory, isSidebarOpen, setSidebarOpen } = useCatalog()
 
   if (pathname?.startsWith("/admin")) {
-    return <>{children}</>
+    return (
+      <>
+        {children}
+        <AuthModal />
+      </>
+    )
   }
 
   return (
@@ -25,17 +42,35 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         isOpen={isSidebarOpen}
         onOpenChange={setSidebarOpen}
       />
+      <BlinkitLocationHeader />
       {children}
+      <ChatBotWidget />
+      <FloatingVoiceButton />
+      <AuthModal />
+      <LocationPickerModal />
     </div>
   )
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <CatalogProvider>
-      <CartProvider>
-        <ShellInner>{children}</ShellInner>
-      </CartProvider>
-    </CatalogProvider>
+    <AuthProvider>
+      <DeliveryLocationProvider>
+        <CatalogProvider>
+          <CartProvider>
+            <VoiceAgentProvider>
+              <FlyToCartProvider>
+                <HoveredProductProvider>
+                  <ExpressModeProvider>
+                    <HardwareAssemblyCanvas />
+                    <ShellInner>{children}</ShellInner>
+                  </ExpressModeProvider>
+                </HoveredProductProvider>
+              </FlyToCartProvider>
+            </VoiceAgentProvider>
+          </CartProvider>
+        </CatalogProvider>
+      </DeliveryLocationProvider>
+    </AuthProvider>
   )
 }

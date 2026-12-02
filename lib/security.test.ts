@@ -1,0 +1,128 @@
+import { describe, it, expect } from "vitest"
+import {
+  safeTimingCompare,
+  verifyAdminToken,
+  createUserSessionToken,
+  verifyUserSessionToken,
+  isSafeOutboundUrl,
+  sanitizeRedirectPath,
+  maskPhone,
+  maskCustomerName,
+} from "./security"
+import { checkRateLimit } from "./rate-limit"
+
+describe("Go RoBo Security Primitives", () => {
+  describe("safeTimingCompare", () => {
+    it("returns true for identical strings", () => {
+      expect(safeTimingCompare("secret-key-123", "secret-key-123")).toBe(true)
+    })
+
+    it("returns false for different strings of same length without throwing", () => {
+      expect(safeTimingCompare("secret-key-123", "secret-key-456")).toBe(false)
+    })
+
+    it("returns false for strings of different length without throwing", () => {
+      expect(safeTimingCompare("short", "much-longer-string-test")).toBe(false)
+    })
+  })
+
+  describe("createUserSessionToken & verifyUserSessionToken", () => {
+    it("issues and verifies a valid maker token", () => {
+      const phone = "9150474495"
+      const token = createUserSessionToken(phone, "usr_123")
+      expect(typeof token).toBe("string")
+      expect(verifyUserSessionToken(token, phone)).toBe(true)
+    })
+
+    it("rejects token when phone does not match", () => {
+      const token = createUserSessionToken("9150474495")
+      expect(verifyUserSessionToken(token, "9876543210")).toBe(false)
+    })
+
+    it("rejects corrupted tokens without throwing", () => {
+      expect(verifyUserSessionToken("invalid.token.structure")).toBe(false)
+      expect(verifyUserSessionToken("random-string")).toBe(false)
+      expect(verifyUserSessionToken("")).toBe(false)
+    })
+  })
+
+  describe("SSRF Prevention: isSafeOutboundUrl", () => {
+    it("blocks localhost, loopback, and private IPv4 ranges", () => {
+      expect(isSafeOutboundUrl("http://localhost:3000")).toBe(false)
+      expect(isSafeOutboundUrl("http://127.0.0.1:8080")).toBe(false)
+      expect(isSafeOutboundUrl("http://10.0.0.1/admin")).toBe(false)
+      expect(isSafeOutboundUrl("http://192.168.1.1/router")).toBe(false)
+      expect(isSafeOutboundUrl("http://172.16.0.5")).toBe(false)
+    })
+
+    it("blocks AWS / GCP cloud metadata endpoints", () => {
+      expect(isSafeOutboundUrl("http://169.254.169.254/latest/meta-data")).toBe(false)
+      expect(isSafeOutboundUrl("http://metadata.google.internal/computeMetadata/v1")).toBe(false)
+    })
+
+    it("blocks non-HTTP protocols", () => {
+      expect(isSafeOutboundUrl("file:///etc/passwd")).toBe(false)
+      expect(isSafeOutboundUrl("ftp://files.example.com")).toBe(false)
+      expect(isSafeOutboundUrl("gopher://example.com")).toBe(false)
+    })
+
+    it("allows valid public HTTPS websites", () => {
+      expect(isSafeOutboundUrl("https://example.com/status")).toBe(true)
+      expect(isSafeOutboundUrl("https://porter.in/track")).toBe(true)
+    })
+
+    it("enforces allowed courier domains when requested", () => {
+      expect(isSafeOutboundUrl("https://prtr.in/7j8k9l", { allowOnlyCouriers: true })).toBe(true)
+      expect(isSafeOutboundUrl("https://rapido.link/captain-xyz", { allowOnlyCouriers: true })).toBe(true)
+      expect(isSafeOutboundUrl("https://random-attacker.com", { allowOnlyCouriers: true })).toBe(false)
+    })
+  })
+
+  describe("Open Redirect: sanitizeRedirectPath", () => {
+    it("preserves safe relative paths", () => {
+      expect(sanitizeRedirectPath("/dashboard")).toBe("/dashboard")
+      expect(sanitizeRedirectPath("/orders/GRB-123")).toBe("/orders/GRB-123")
+    })
+
+    it("blocks protocol-relative URLs (//attacker.com)", () => {
+      expect(sanitizeRedirectPath("//attacker.com")).toBe("/dashboard")
+    })
+
+    it("blocks external URLs (https://evil.com)", () => {
+      expect(sanitizeRedirectPath("https://evil.com")).toBe("/dashboard")
+    })
+
+    it("blocks backslash tricks (/\\attacker.com)", () => {
+      expect(sanitizeRedirectPath("/\\attacker.com")).toBe("/dashboard")
+    })
+  })
+
+  describe("PII Masking", () => {
+    it("masks phone numbers properly", () => {
+      const masked = maskPhone("9150474495")
+      expect(masked).toContain("+91 91504")
+      expect(masked).toContain("•••••")
+      expect(masked).not.toContain("74495")
+    })
+
+    it("masks customer names properly", () => {
+      const masked = maskCustomerName("Rohan Sharma")
+      expect(masked).toBe("R*** S***")
+    })
+  })
+
+  describe("Rate Limiting: checkRateLimit", () => {
+    it("allows requests under the threshold and throttles when exceeded", () => {
+      const testKey = `test-ip-${Date.now()}`
+      // Allow 3 requests per 10 seconds
+      expect(checkRateLimit(testKey, 3, 10000).success).toBe(true)
+      expect(checkRateLimit(testKey, 3, 10000).success).toBe(true)
+      expect(checkRateLimit(testKey, 3, 10000).success).toBe(true)
+      // 4th request must fail
+      const fourth = checkRateLimit(testKey, 3, 10000)
+      expect(fourth.success).toBe(false)
+      expect(fourth.remaining).toBe(0)
+    })
+  })
+})
+

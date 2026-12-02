@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 import {
+  build3DPrintingInquiryUrl,
   buildCartInquiryUrl,
+  buildComponentRequestUrl,
+  buildDroneInquiryUrl,
+  buildRoverInquiryUrl,
   buildGeneralInquiryUrl,
   buildInquiryUrl,
   WHATSAPP_NUMBER,
@@ -97,5 +101,67 @@ describe("buildCartInquiryUrl", () => {
     const text = decodeWaText(buildCartInquiryUrl(lines))
     expect(text).not.toContain("Customer:")
     expect(text).not.toContain("Location Link:")
+  })
+})
+
+describe("buildComponentRequestUrl", () => {
+  it("includes trimmed search query and sourcing prompt in WhatsApp message", () => {
+    const url = buildComponentRequestUrl("  lm2596 buck converter  ")
+    const text = decodeWaText(url)
+    expect(text).toContain('Searched for: "lm2596 buck converter"')
+    expect(text).toContain("couldn't find it")
+  })
+
+  it("handles blank query and appends optional customer details", () => {
+    const url = buildComponentRequestUrl("   ", {
+      name: "Karthik",
+      note: "Need 10 pcs SMD",
+    })
+    const text = decodeWaText(url)
+    expect(text).toContain("Looking for a component not listed")
+    expect(text).toContain("From: Karthik")
+    expect(text).toContain("Note: Need 10 pcs SMD")
+  })
+})
+
+describe("buildDroneInquiryUrl", () => {
+  it("builds a pre-filled drone inquiry link with delivered in minutes messaging", () => {
+    const url = buildDroneInquiryUrl({
+      parts: ["F405 Flight Controller", "BLHeli_S 35A ESC"],
+      note: "Urgent hackathon build",
+    })
+    const text = decodeWaText(url)
+    expect(text).toContain("Drone / Quadcopter UAV")
+    expect(text).toContain("delivered in minutes")
+    expect(text).toContain("F405 Flight Controller, BLHeli_S 35A ESC")
+    expect(text).toContain("Urgent hackathon build")
+  })
+})
+
+describe("buildRoverInquiryUrl", () => {
+  it("builds a pre-filled rover inquiry link with motor and sensor focus", () => {
+    const url = buildRoverInquiryUrl({
+      parts: ["BTS7960 43A Driver", "4WD Chassis", "TFMini LiDAR"],
+    })
+    const text = decodeWaText(url)
+    expect(text).toContain("Autonomous Rover / Robotics Hardware")
+    expect(text).toContain("delivered in minutes")
+    expect(text).toContain("BTS7960 43A Driver, 4WD Chassis, TFMini LiDAR")
+  })
+})
+
+describe("build3DPrintingInquiryUrl", () => {
+  it("builds a pre-filled 3D printing inquiry with material and project specs", () => {
+    const url = build3DPrintingInquiryUrl({
+      material: "PETG Black",
+      project: "Custom Drone Arm & Camera Bracket",
+      note: "100% infill for structural durability",
+    })
+    const text = decodeWaText(url)
+    expect(text).toContain("3D printing & rapid prototyping")
+    expect(text).toContain("Preferred Material: PETG Black")
+    expect(text).toContain("Custom Drone Arm & Camera Bracket")
+    expect(text).toContain("100% infill for structural durability")
+    expect(text).toContain("STL / STEP files ready for slicing")
   })
 })

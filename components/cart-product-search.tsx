@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useRef, useState } from "react"
-import { Check, Plus, SearchX } from "lucide-react"
+import { Check, MessageCircle, Plus, SearchX } from "lucide-react"
 import {
   Badge,
   Button,
@@ -11,6 +11,7 @@ import {
   Text,
 } from "@amazecontinuityprojects/amazeui"
 import { formatINR, type Product } from "@/lib/products"
+import { buildComponentRequestUrl } from "@/lib/contact"
 import { useCart } from "@/components/cart-context"
 import { useCatalog } from "@/components/catalog-context"
 
@@ -55,6 +56,8 @@ export function CartProductSearch() {
     addedTimer.current = setTimeout(() => setJustAdded(null), 1200)
   }
 
+  const trimmedQuery = query.trim()
+
   return (
     <div className="flex flex-col gap-3">
       <Input
@@ -65,67 +68,97 @@ export function CartProductSearch() {
         aria-label="Search products to add to cart"
       />
 
-      {query.trim().length >= 2 && (
+      {trimmedQuery.length >= 2 && (
         <div className="flex flex-col divide-y divide-border overflow-hidden rounded-xl border border-border bg-background">
           {results.length === 0 ? (
-            <div className="flex items-center justify-center gap-2 px-4 py-6 text-sm text-muted-foreground">
-              <IconBadge color="pink" size="sm">
-                <SearchX className="size-3.5" aria-hidden="true" />
-              </IconBadge>
-              No products match &ldquo;{query.trim()}&rdquo;
+            <div className="flex flex-col items-center gap-3 px-4 py-6 text-center">
+              <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                <IconBadge color="pink" size="sm">
+                  <SearchX className="size-3.5" aria-hidden="true" />
+                </IconBadge>
+                <span>No products match &ldquo;{trimmedQuery}&rdquo;</span>
+              </div>
+              <p className="max-w-sm text-xs text-muted-foreground">
+                Don&apos;t see it listed? Message us on WhatsApp with your part name and we&apos;ll source or arrange it for you right away.
+              </p>
+              <a
+                href={buildComponentRequestUrl(trimmedQuery)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex max-w-full items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-emerald-500/20 transition-colors hover:bg-emerald-500"
+              >
+                <MessageCircle className="size-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">Request &ldquo;{trimmedQuery}&rdquo; on WhatsApp</span>
+              </a>
             </div>
           ) : (
-            results.map((product) => (
-              <div
-                key={product.id}
-                className="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-muted/40"
-              >
-                <div className="size-11 shrink-0 overflow-hidden rounded-lg border border-border bg-secondary/40 p-1">
-                  <Image
-                    src={product.image || "/placeholder.svg"}
-                    alt={product.name}
-                    className="size-full object-contain"
-                  />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <Text className="truncate text-xs font-semibold text-foreground" title={product.name}>
-                    {product.name}
-                  </Text>
-                  <div className="mt-0.5 flex items-center gap-1.5">
-                    <Badge variant="default" size="sm" className="max-w-[140px] truncate">
-                      {product.category}
-                    </Badge>
-                    <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
-                      {formatINR(product.price)}
-                    </span>
-                  </div>
-                </div>
-                <Button
-                  variant={inCart.has(product.id) ? "outline" : "primary"}
-                  size="sm"
-                  className="shrink-0 gap-1"
-                  aria-label={`Add ${product.name} to cart`}
-                  onClick={() => handleAdd(product)}
+            <>
+              {results.map((product) => (
+                <div
+                  key={product.id}
+                  className="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-muted/40"
                 >
-                  {inCart.has(product.id) && justAdded !== product.id ? (
-                    <>
-                      <Check className="size-3.5 text-emerald-500" aria-hidden="true" />
-                      In cart
-                    </>
-                  ) : justAdded === product.id ? (
-                    <>
-                      <Check className="size-3.5" aria-hidden="true" />
-                      Added
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="size-3.5" aria-hidden="true" />
-                      Add
-                    </>
-                  )}
-                </Button>
+                  <div className="size-11 shrink-0 overflow-hidden rounded-lg border border-border bg-secondary/40 p-1">
+                    <Image
+                      src={product.image || "/placeholder.svg"}
+                      alt={product.name}
+                      className="size-full object-contain"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <Text className="truncate text-xs font-semibold text-foreground" title={product.name}>
+                      {product.name}
+                    </Text>
+                    <div className="mt-0.5 flex items-center gap-1.5">
+                      <Badge variant="default" size="sm" className="max-w-[140px] truncate">
+                        {product.category}
+                      </Badge>
+                      <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+                        {formatINR(product.price)}
+                      </span>
+                    </div>
+                  </div>
+                  <Button
+                    variant={inCart.has(product.id) ? "outline" : "primary"}
+                    size="sm"
+                    className="shrink-0 gap-1"
+                    aria-label={`Add ${product.name} to cart`}
+                    onClick={() => handleAdd(product)}
+                  >
+                    {inCart.has(product.id) && justAdded !== product.id ? (
+                      <>
+                        <Check className="size-3.5 text-emerald-500" aria-hidden="true" />
+                        In cart
+                      </>
+                    ) : justAdded === product.id ? (
+                      <>
+                        <Check className="size-3.5" aria-hidden="true" />
+                        Added
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="size-3.5" aria-hidden="true" />
+                        Add
+                      </>
+                    )}
+                  </Button>
+                </div>
+              ))}
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-muted/30 px-3 py-2.5 text-xs">
+                <span className="text-muted-foreground">
+                  Can&apos;t find the exact part for &ldquo;{trimmedQuery}&rdquo;?
+                </span>
+                <a
+                  href={buildComponentRequestUrl(trimmedQuery)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-semibold text-emerald-600 hover:text-emerald-500 dark:text-emerald-400"
+                >
+                  <MessageCircle className="size-3.5 shrink-0" aria-hidden="true" />
+                  Request on WhatsApp
+                </a>
               </div>
-            ))
+            </>
           )}
         </div>
       )}

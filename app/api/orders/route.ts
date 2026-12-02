@@ -1,0 +1,341 @@
+import { NextRequest } from "next/server"
+import {
+  fetchAllOrders,
+  fetchOrdersForUser,
+  insertOrder,
+  updateOrder,
+  findOrderByTracking,
+  checkSupabaseStatus,
+  syncLocalOrdersToCloud,
+  type OrderStatus,
+  type Order,
+} from "@/lib/orders-db"
+import { verifyAdminRequest, maskCustomerName, maskPhone, isSafeOutboundUrl } from "@/lib/security"
+import { getAuthenticatedSession } from "@/lib/auth-server"
+import { guardApiRequest } from "@/lib/api-guard"
+import { handleCorsPreflight, jsonWithCors } from "@/lib/cors"
+import {
+  adminUpdateOrderSchema,
+  createOrderSchema,
+  formatZodError,
+  orderStatusEnum,
+} from "@/lib/validation"
+import { computeAuthoritativeOrderPricing } from "@/lib/order-pricing"
+import { z } from "zod"
+
+const patchOrderWithIdSchema = adminUpdateOrderSchema.extend({
+  id: z.string().trim().min(1).max(120),
+})
+
+function isOrderOwnedBySession(order: Order, session: Awaited<ReturnType<typeof getAuthenticatedSession>>): boolean {
+  if (!session.authenticated) return false
+  if (session.role === "admin") return true
+  if (session.userId && order.user_id && order.user_id === session.userId) return true
+  if (session.email && order.customer_email && order.customer_email.toLowerCase() === session.email.toLowerCase()) {
+    return true
+  }
+  if (session.phone && order.phone) {
+    const s10 = session.phone.replace(/\D/g, "").slice(-10)
+    const o10 = order.phone.replace(/\D/g, "").slice(-10)
+    if (s10 && s10 === o10) return true
+  }
+  return false
+}
+
+function redactOrderForPublicTracking(order: Order) {
+  return {
+    id: order.id,
+    created_at: order.created_at,
+    customer_name: maskCustomerName(order.customer_name),
+    phone: maskPhone(order.phone),
+    delivery_mode: order.delivery_mode,
+    items: order.items,
+    subtotal: order.subtotal,
+    status: order.status,
+    tracking_number: order.tracking_number,
+    carrier: order.carrier,
+    delivered_at: order.delivered_at || null,
+  }
+}
+
+export async function OPTIONS(req: NextRequest) {
+  return handleCorsPreflight(req, "GET, POST, PATCH, OPTIONS")
+}
+
+export async function GET(req: NextRequest) {
+  const blocked = await guardApiRequest(req, {
+    prefix: "orders-get",
+    maxRequests: 60,
+    windowMs: 60_000,
+  })
+  if (blocked) return blocked
+
+  try {
+    const isAdmin = verifyAdminRequest(req)
+    const session = isAdmin ? null : await getAuthenticatedSession(req)
+    const { searchParams } = new URL(req.url)
+    const query = (searchParams.get("q") || searchParams.get("tracking") || "").trim().slice(0, 120)
+    const statusParam = searchParams.get("status")
+    const actionParam = searchParams.get("action")
+
+    if (actionParam === "db-status") {
+      if (!isAdmin) {
+        return jsonWithCors(req, { success: false, error: "Unauthorized" }, { status: 401 })
+      }
+      const dbStatus = await checkSupabaseStatus()
+      return jsonWithCors(req, { success: true, dbStatus })
+    }
+
+    if (query) {
+      const match = await findOrderByTracking(query)
+      if (!match) {
+        return jsonWithCors(
+          req,
+          { success: false, error: "Order not found" },
+          { status: 404 }
+        )
+      }
+
+      if (isAdmin || (session && isOrderOwnedBySession(match, session))) {
+        return jsonWithCors(req, { success: true, order: match })
+      }
+
+      // Unauthenticated lookup by exact ID/tracking returns masked PII only
+      return jsonWithCors(req, {
+        success: true,
+        order: redactOrderForPublicTracking(match),
+      })
+    }
+
+    // Listing orders MUST derive scope strictly from server authentication (prevents IDOR)
+    if (!isAdmin && !session?.authenticated) {
+      return jsonWithCors(
+        req,
+        { success: false, error: "Unauthorized: Sign in or administrator credentials required" },
+        { status: 401 }
+      )
+    }
+
+    let orders: Order[]
+    if (isAdmin || session?.role === "admin") {
+      orders = await fetchAllOrders()
+    } else {
+      orders = await fetchOrdersForUser({
+        userId: session?.userId || undefined,
+        phone: session?.phone || undefined,
+        email: session?.email || undefined,
+      })
+    }
+
+    if (statusParam) {
+      const validStatus = orderStatusEnum.safeParse(statusParam)
+      if (!validStatus.success) {
+        return jsonWithCors(req, { success: false, error: "Invalid status filter" }, { status: 400 })
+      }
+      orders = orders.filter((o) => o.status === (validStatus.data as OrderStatus))
+    }
+
+    return jsonWithCors(req, {
+      success: true,
+      count: orders.length,
+      orders,
+    })
+  } catch (err: unknown) {
+    console.error("[api/orders GET] Error:", err)
+    return jsonWithCors(
+      req,
+      { success: false, error: "Failed to fetch orders" },
+      { status: 500 }
+    )
+  }
+}
+
+export async function POST(req: NextRequest) {
+  const blocked = await guardApiRequest(req, {
+    prefix: "orders-post",
+    maxRequests: 20,
+    windowMs: 60_000,
+  })
+  if (blocked) return blocked
+
+  try {
+    const rawBody = await req.json().catch(() => null)
+    const isAdmin = verifyAdminRequest(req)
+
+    if (rawBody && typeof rawBody === "object" && "action" in rawBody && (rawBody as { action?: string }).action === "sync-cloud") {
+      if (!isAdmin) {
+        return jsonWithCors(req, { success: false, error: "Unauthorized" }, { status: 401 })
+      }
+      const syncResult = await syncLocalOrdersToCloud()
+      return jsonWithCors(req, { success: true, ...syncResult })
+    }
+
+    const parsed = createOrderSchema.safeParse(rawBody)
+    if (!parsed.success) {
+      return jsonWithCors(
+        req,
+        { success: false, error: formatZodError(parsed.error) },
+        { status: 400 }
+      )
+    }
+
+    const data = parsed.data
+    const customerName = (data.customer_name || data.customerName || data.name || "").trim()
+    const rawPhone = (data.phone || data.customer_phone || data.mobile || "").trim()
+    const cleanPhone = rawPhone.replace(/[\s\-()]/g, "").replace(/^\+?91(?=\d{10}$)/, "")
+
+    if (!customerName || customerName.length < 2) {
+      return jsonWithCors(
+        req,
+        { success: false, error: "customer_name is required" },
+        { status: 400 }
+      )
+    }
+    if (!/^[+]?\d{7,15}$/.test(cleanPhone)) {
+      return jsonWithCors(
+        req,
+        { success: false, error: "Valid phone number is required" },
+        { status: 400 }
+      )
+    }
+
+    const pricing = await computeAuthoritativeOrderPricing(data.items)
+    if (!pricing.ok) {
+      return jsonWithCors(
+        req,
+        { success: false, error: pricing.error },
+        { status: pricing.status }
+      )
+    }
+
+    const session = isAdmin ? null : await getAuthenticatedSession(req)
+    const verifiedUserId =
+      session?.authenticated && session.userId && session.userId !== "admin"
+        ? session.userId
+        : null
+
+    const safeEmail =
+      session?.email ||
+      (typeof data.customer_email === "string" && data.customer_email) ||
+      (typeof data.userEmail === "string" && data.userEmail) ||
+      (typeof data.email === "string" && data.email) ||
+      null
+
+    const rawMapsUrl = (data.maps_url || data.mapsUrl || "").trim()
+    const safeMapsUrl = rawMapsUrl && isSafeOutboundUrl(rawMapsUrl) ? rawMapsUrl : undefined
+
+    const addressString =
+      typeof data.shipping_address === "object" && data.shipping_address
+        ? [
+            data.shipping_address.addressLine1,
+            data.shipping_address.addressLine2,
+            data.shipping_address.city,
+            data.shipping_address.state,
+            data.shipping_address.pincode,
+          ]
+            .filter(Boolean)
+            .join(", ")
+        : data.doorstep_address || data.doorstepAddress || data.address || (typeof data.shipping_address === "string" ? data.shipping_address : undefined)
+
+    const order = await insertOrder({
+      customer_name: customerName,
+      phone: cleanPhone,
+      items: pricing.items,
+      subtotal: pricing.subtotal,
+      delivery_mode: data.delivery_mode || data.deliveryMode || "normal",
+      maps_url: safeMapsUrl,
+      user_id: verifiedUserId,
+      customer_email: safeEmail,
+      doorstep_address: addressString || undefined,
+      notes: data.notes || undefined,
+      status: "pending",
+      payment_status: "pending",
+    })
+
+    return jsonWithCors(
+      req,
+      {
+        success: true,
+        order,
+        pricing: {
+          subtotal: pricing.subtotal,
+          discount: pricing.discountAmount,
+          deliveryFee: pricing.deliveryFee,
+          total: pricing.total,
+        },
+      },
+      { status: 201 }
+    )
+  } catch (err: unknown) {
+    console.error("[api/orders POST] Error:", err)
+    return jsonWithCors(
+      req,
+      { success: false, error: "Failed to create order" },
+      { status: 500 }
+    )
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  const blocked = await guardApiRequest(req, {
+    prefix: "orders-patch",
+    maxRequests: 30,
+    windowMs: 60_000,
+  })
+  if (blocked) return blocked
+
+  try {
+    if (!verifyAdminRequest(req)) {
+      return jsonWithCors(
+        req,
+        { success: false, error: "Unauthorized: Administrator authorization required to modify orders" },
+        { status: 401 }
+      )
+    }
+
+    const rawBody = await req.json().catch(() => null)
+    const parsed = patchOrderWithIdSchema.safeParse(rawBody)
+    if (!parsed.success) {
+      return jsonWithCors(
+        req,
+        { success: false, error: formatZodError(parsed.error) },
+        { status: 400 }
+      )
+    }
+
+    const { id, status, payment_status, tracking_number, tracking_id, courier_name, courier_url, notes } = parsed.data
+    if (courier_url && !isSafeOutboundUrl(courier_url)) {
+      return jsonWithCors(
+        req,
+        { success: false, error: "Invalid courier tracking URL" },
+        { status: 400 }
+      )
+    }
+
+    const updated = await updateOrder(id, {
+      status: status as OrderStatus | undefined,
+      payment_status,
+      tracking_number: tracking_number ?? tracking_id ?? undefined,
+      carrier: courier_name ?? undefined,
+      carrier_tracking_url: courier_url ?? undefined,
+      notes: notes ?? undefined,
+    })
+
+    if (!updated) {
+      return jsonWithCors(
+        req,
+        { success: false, error: "Order not found or update failed" },
+        { status: 404 }
+      )
+    }
+
+    return jsonWithCors(req, { success: true, order: updated })
+  } catch (err: unknown) {
+    console.error("[api/orders PATCH] Error:", err)
+    return jsonWithCors(
+      req,
+      { success: false, error: "Failed to update order" },
+      { status: 500 }
+    )
+  }
+}

@@ -1,0 +1,15 @@
+# Go RoBo Robots Directive
+# Public store pages and catalog indexing are allowed.
+# Backend APIs and private operational routes are strictly excluded.
+
+User-agent: *
+Disallow: /api/
+Disallow: /private/
+Allow: /
+Allow: /cart
+Allow: /track
+Allow: /estimate
+Allow: /about
+Allow: /projects
+Allow: /hall-of-fame
+

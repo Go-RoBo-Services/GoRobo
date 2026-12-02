@@ -1,8 +1,7 @@
 "use client"
 
-import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { GitFork, Sparkles, Trophy, History } from "lucide-react"
+import { Sparkles, ArrowRight, Truck } from "lucide-react"
 import {
   AboutSection,
   BackButton,
@@ -23,7 +22,6 @@ import { CartButton } from "@/components/cart-button"
 import {
   AMAZE_CP_NAME,
   AMAZE_CP_TAGLINE,
-  GITHUB_REPO_URL,
   SITE_NAME,
   SITE_PLATFORM,
   SITE_TAGLINE,
@@ -75,40 +73,33 @@ export default function AboutPage() {
             buildNumber="2026.08"
             lastUpdated={SITE_LAST_UPDATED}
             platform={SITE_PLATFORM}
+            credits="MADE WITH ❤️ BY SHREE GROUPS OF COMPANIES"
           />
 
           <Card>
             <CardHeader>
-              <CardTitle>About Go RoBo Services</CardTitle>
+              <CardTitle>About SHREE GROUPS OF COMPANIES</CardTitle>
               <CardDescription>{AMAZE_CP_TAGLINE}</CardDescription>
             </CardHeader>
             <CardContent>
               <Text>
-                {SITE_NAME} is built and maintained by <span className="font-semibold">{AMAZE_CP_NAME}</span>.
+                {SITE_NAME} is built, powered, and operated by <span className="font-semibold">{AMAZE_CP_NAME}</span>.
                 Our goal is to make discovering, prototyping, and sourcing robotics components, microcontrollers,
                 sensors, and development kits frictionless for students, makers, and engineering teams.
               </Text>
             </CardContent>
             <CardFooter className="flex flex-wrap items-center gap-3">
               <ResponsiveButton
-                icon={<GitFork className="size-4 shrink-0" aria-hidden="true" />}
-                label="View the source on GitHub"
-                onClick={() => window.open(GITHUB_REPO_URL, "_blank", "noopener,noreferrer")}
+                icon={<ArrowRight className="size-4 shrink-0" aria-hidden="true" />}
+                label="Explore Catalog"
+                onClick={() => router.push("/")}
               />
-              <Link href="/hall-of-fame">
-                <ResponsiveButton
-                  icon={<Trophy className="size-4 shrink-0" aria-hidden="true" />}
-                  label="Hall of Fame"
-                  variant="outline"
-                />
-              </Link>
-              <Link href="/changelog">
-                <ResponsiveButton
-                  icon={<History className="size-4 shrink-0" aria-hidden="true" />}
-                  label="Changelog"
-                  variant="outline"
-                />
-              </Link>
+              <ResponsiveButton
+                icon={<Truck className="size-4 shrink-0" aria-hidden="true" />}
+                label="Track an Order"
+                variant="outline"
+                onClick={() => router.push("/track")}
+              />
             </CardFooter>
           </Card>
         </View>

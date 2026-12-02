@@ -1,4 +1,3 @@
-import { GITHUB_REPO_API } from "@/lib/site"
 
 export interface GitHubCommit {
   sha: string
@@ -47,47 +46,8 @@ function formatDate(iso: string): string {
   })
 }
 
-export async function fetchGitHubCommits(perPage = 30): Promise<GitHubCommit[] | null> {
-  if (memoryCache && Date.now() - memoryCache.timestamp < CACHE_TTL_MS) {
-    return memoryCache.data
-  }
-
-  try {
-    const res = await fetch(`${GITHUB_REPO_API}/commits?per_page=${perPage}`, {
-      headers: { Accept: "application/vnd.github+json" },
-      signal: AbortSignal.timeout(8000),
-    })
-    if (!res.ok) return null
-
-    const raw = (await res.json()) as {
-      sha: string
-      commit: {
-        message: string
-        author: { name: string; date: string }
-      }
-      html_url: string
-    }[]
-
-    const commits = raw.map((c) => {
-      const message = c.commit.message
-      return {
-        sha: c.sha,
-        shortSha: c.sha.slice(0, 7),
-        message,
-        cleanMessage: cleanCommitMessage(message),
-        type: parseCommitType(message),
-        authorName: c.commit.author.name,
-        date: c.commit.author.date,
-        formattedDate: formatDate(c.commit.author.date),
-        url: c.html_url,
-      }
-    })
-
-    memoryCache = { data: commits, timestamp: Date.now() }
-    return commits
-  } catch {
-    return null
-  }
+export async function fetchGitHubCommits(_perPage = 30): Promise<GitHubCommit[] | null> {
+  return null
 }
 
 export function groupCommitsByDate(commits: GitHubCommit[]): CommitGroup[] {

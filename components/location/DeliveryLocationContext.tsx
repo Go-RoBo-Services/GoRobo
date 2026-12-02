@@ -1,0 +1,208 @@
+"use client"
+
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react"
+import {
+  type GeoCoordinates,
+  type GeocodedAddress,
+  type HubDistanceMatch,
+  type PopularAreaPreset,
+  CHENNAI_HUBS,
+  POPULAR_CHENNAI_AREAS,
+  calculateDistanceKm,
+  calculateDynamicMinutes,
+  formatDynamicArrivalTime,
+  resolveNearestHub,
+  requestBrowserLocation,
+  reverseGeocodeCoords,
+  getSavedLocation,
+  getSavedAddress,
+  saveAddress,
+} from "@/lib/geolocation"
+
+interface DeliveryLocationContextType {
+  address: GeocodedAddress
+  coords: GeoCoordinates
+  hubMatch: HubDistanceMatch
+  distanceKm: number
+  etaMins: number
+  etaFormatted: string
+  etaArrival: string
+  isChennai: boolean
+  isDetecting: boolean
+  error: string | null
+  isModalOpen: boolean
+  openLocationModal: () => void
+  closeLocationModal: () => void
+  detectCurrentLocation: () => Promise<void>
+  selectAreaPreset: (presetId: string) => void
+  setManualAddress: (customText: string, pincode?: string) => void
+}
+
+const DEFAULT_PRESET = POPULAR_CHENNAI_AREAS[0] // Anna Nagar West
+
+const DEFAULT_ADDRESS: GeocodedAddress = {
+  addressLine: DEFAULT_PRESET.area,
+  city: "Chennai",
+  state: "Tamil Nadu",
+  pincode: DEFAULT_PRESET.pincode,
+  displayName: `${DEFAULT_PRESET.name}, ${DEFAULT_PRESET.landmark}`,
+  mapsUrl: `https://www.google.com/maps?q=${DEFAULT_PRESET.coords.latitude},${DEFAULT_PRESET.coords.longitude}`,
+  coordinates: DEFAULT_PRESET.coords,
+}
+
+const DeliveryLocationContext = createContext<DeliveryLocationContextType | undefined>(undefined)
+
+export function DeliveryLocationProvider({ children }: { children: React.ReactNode }) {
+  const [address, setAddress] = useState<GeocodedAddress>(DEFAULT_ADDRESS)
+  const [coords, setCoords] = useState<GeoCoordinates>(DEFAULT_PRESET.coords)
+  const [isDetecting, setIsDetecting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [ticker, setTicker] = useState(0) // updates clock arrival time every 30s
+
+  // Compute hub match and dynamic minutes
+  const hubMatch = useMemo(() => resolveNearestHub(coords), [coords])
+  const distanceKm = hubMatch.distanceKm
+  const etaMins = hubMatch.etaMins
+  const isChennai = hubMatch.isChennaiMetro
+
+  const etaFormatted = useMemo(() => {
+    if (!isChennai) return "Express 1-2 Days"
+    return `${etaMins} MINS`
+  }, [isChennai, etaMins])
+
+  const etaArrival = useMemo(() => {
+    return formatDynamicArrivalTime(etaMins)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [etaMins, ticker])
+
+  // Periodic ticker to refresh ETA arrival time
+  useEffect(() => {
+    const timer = setInterval(() => setTicker((t) => t + 1), 30000)
+    return () => clearInterval(timer)
+  }, [])
+
+  // Restore saved address & coordinates on client mount
+  useEffect(() => {
+    try {
+      const savedAddr = getSavedAddress()
+      if (savedAddr && savedAddr.coordinates) {
+        setAddress(savedAddr)
+        setCoords(savedAddr.coordinates)
+        return
+      }
+
+      const savedCoords = getSavedLocation()
+      if (savedCoords) {
+        setCoords(savedCoords)
+        const match = resolveNearestHub(savedCoords)
+        setAddress({
+          addressLine: `Near ${match.nearestHub.name}`,
+          city: match.isChennaiMetro ? "Chennai" : "India",
+          state: "Tamil Nadu",
+          pincode: match.nearestHub.pincode,
+          displayName: `${match.nearestHub.name}, Chennai`,
+          mapsUrl: `https://www.google.com/maps?q=${savedCoords.latitude},${savedCoords.longitude}`,
+          coordinates: savedCoords,
+        })
+      }
+    } catch {
+      // ignore
+    }
+  }, [])
+
+  // GPS Detection Handler (Blinkit / Zepto "Use Current Location")
+  const detectCurrentLocation = useCallback(async () => {
+    setIsDetecting(true)
+    setError(null)
+
+    try {
+      const liveCoords = await requestBrowserLocation()
+      setCoords(liveCoords)
+
+      // Reverse geocode to human-friendly street / area name
+      const resolved = await reverseGeocodeCoords(liveCoords)
+      setAddress(resolved)
+      saveAddress(resolved)
+      setIsModalOpen(false)
+    } catch (err: any) {
+      console.warn("[DeliveryLocation] GPS error:", err)
+      setError(err?.message || "Location permission denied. Please pick your area below.")
+    } finally {
+      setIsDetecting(false)
+    }
+  }, [])
+
+  // Preset Area Selector (e.g. Guindy, T. Nagar, Anna Nagar, OMR, etc.)
+  const selectAreaPreset = useCallback((presetId: string) => {
+    const preset = POPULAR_CHENNAI_AREAS.find((p) => p.id === presetId) || POPULAR_CHENNAI_AREAS[0]
+    const newAddress: GeocodedAddress = {
+      addressLine: preset.area,
+      city: "Chennai",
+      state: "Tamil Nadu",
+      pincode: preset.pincode,
+      displayName: `${preset.name}, ${preset.landmark}`,
+      mapsUrl: `https://www.google.com/maps?q=${preset.coords.latitude},${preset.coords.longitude}`,
+      coordinates: preset.coords,
+    }
+    setCoords(preset.coords)
+    setAddress(newAddress)
+    saveAddress(newAddress)
+    setError(null)
+    setIsModalOpen(false)
+  }, [])
+
+  // Custom address / manual entry
+  const setManualAddress = useCallback((customText: string, pincode?: string) => {
+    // If pincode matches any Chennai hub or default
+    const matchedHub = CHENNAI_HUBS.find((h) => h.pincode === pincode) || CHENNAI_HUBS[0]
+    const newCoords = { latitude: matchedHub.latitude, longitude: matchedHub.longitude }
+    const newAddress: GeocodedAddress = {
+      addressLine: customText || matchedHub.name,
+      city: "Chennai",
+      state: "Tamil Nadu",
+      pincode: pincode || matchedHub.pincode,
+      displayName: `${customText}, Chennai`,
+      mapsUrl: `https://www.google.com/maps?q=${newCoords.latitude},${newCoords.longitude}`,
+      coordinates: newCoords,
+    }
+    setCoords(newCoords)
+    setAddress(newAddress)
+    saveAddress(newAddress)
+    setIsModalOpen(false)
+  }, [])
+
+  return (
+    <DeliveryLocationContext.Provider
+      value={{
+        address,
+        coords,
+        hubMatch,
+        distanceKm,
+        etaMins,
+        etaFormatted,
+        etaArrival,
+        isChennai,
+        isDetecting,
+        error,
+        isModalOpen,
+        openLocationModal: () => setIsModalOpen(true),
+        closeLocationModal: () => setIsModalOpen(false),
+        detectCurrentLocation,
+        selectAreaPreset,
+        setManualAddress,
+      }}
+    >
+      {children}
+    </DeliveryLocationContext.Provider>
+  )
+}
+
+export function useDeliveryLocation() {
+  const context = useContext(DeliveryLocationContext)
+  if (!context) {
+    throw new Error("useDeliveryLocation must be used within a DeliveryLocationProvider")
+  }
+  return context
+}
+

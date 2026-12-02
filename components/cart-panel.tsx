@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { CheckCircle2, MessageCircle, Minus, Plus, ShoppingBag, Trash2, Truck, Zap } from "lucide-react"
 import {
@@ -16,9 +16,10 @@ import {
 import { formatINR } from "@/lib/products"
 import { buildCartInquiryUrl } from "@/lib/contact"
 import { placeOrder } from "@/lib/gorobo-api"
-import { insertOrder } from "@/lib/orders-db"
 import { SHOW_BUZZ_EXTRA_CHARGES } from "@/lib/site"
 import { useCart } from "@/components/cart-context"
+import { useAuth } from "@/components/auth-context"
+import { useDeliveryLocation } from "@/components/location/DeliveryLocationContext"
 
 type CartPanelProps = {
   open: boolean
@@ -28,11 +29,27 @@ type CartPanelProps = {
 export function CartPanel({ open, onOpenChange }: CartPanelProps) {
   const router = useRouter()
   const { lines, count, total, setQty, removeItem, clear } = useCart()
+  const { user } = useAuth()
+  const {
+    address: deliveryAddress,
+    etaFormatted,
+    etaArrival,
+    distanceKm,
+    hubMatch,
+    openLocationModal,
+  } = useDeliveryLocation()
   const [name, setName] = useState("")
   const [phone, setPhone] = useState("")
   const [deliveryMode, setDeliveryMode] = useState<"normal" | "buzz">("normal")
   const [status, setStatus] = useState<"idle" | "submitting" | "done">("idle")
   const [error, setError] = useState("")
+
+  useEffect(() => {
+    if (user) {
+      if (!name && user.name) setName(user.name)
+      if (!phone && user.phone) setPhone(user.phone)
+    }
+  }, [user])
 
   const enquire = async () => {
     setError("")
@@ -48,30 +65,17 @@ export function CartPanel({ open, onOpenChange }: CartPanelProps) {
 
     setStatus("submitting")
 
-    // Always save to Supabase (for admin tracking) regardless of backend API status
-    const orderSubtotal = lines.reduce((sum, l) => sum + l.product.price * l.qty, 0)
-    insertOrder({
-      customer_name: name.trim(),
-      phone: digits,
-      delivery_mode: deliveryMode,
-      items: lines.map((l) => ({
-        itemId: l.product.id,
-        name: l.product.name,
-        quantity: l.qty,
-        price: l.product.price,
-      })),
-      subtotal: orderSubtotal,
-    }).catch((err) => console.warn("[CartPanel] Supabase order save failed (non-fatal):", err))
-
     try {
       await placeOrder({
         name: name.trim(),
         phone: digits,
         items: lines.map((l) => ({ itemId: l.product.id, quantity: l.qty })),
         deliveryMode,
+        userId: user?.uid,
+        userEmail: user?.email,
       })
     } catch {
-      // Backend API unavailable — we already saved to Supabase, continue to WhatsApp
+      // Proceed to WhatsApp order summary even if network API is unavailable
     }
 
     window.open(buildCartInquiryUrl(lines, deliveryMode), "_blank", "noopener,noreferrer")
@@ -198,7 +202,7 @@ export function CartPanel({ open, onOpenChange }: CartPanelProps) {
                 Flat 2% promo applied on final quote
               </Badge>
               <Text className="text-xs text-muted-foreground">
-                Prices exclude GST &mdash; the flat 2% promo discount and applicable taxes will be applied when the final official quote is sent.
+                The flat 2% promo discount will be applied when your final official quote is sent.
               </Text>
 
               {/* Delivery Mode Selection */}
@@ -247,22 +251,33 @@ export function CartPanel({ open, onOpenChange }: CartPanelProps) {
                     <div className="flex w-full items-center justify-between">
                       <span className="flex items-center gap-1.5 text-xs font-bold">
                         <Zap className="size-3.5 fill-amber-500 text-amber-500" aria-hidden="true" />
-                        Buzz Delivery
+                        Buzz Delivery ({etaFormatted})
                       </span>
-                      <Badge variant="warning" size="sm">
-                        ⚡ Chennai Only
+                      <Badge variant="warning" size="sm" className="font-mono font-bold">
+                        ⚡ {etaFormatted}
                       </Badge>
                     </div>
-                    <span className="text-[11px] text-muted-foreground">Express priority dispatch within Chennai</span>
+                    <span className="text-[11px] text-muted-foreground">
+                      Dispatched from {hubMatch.nearestHub.name} ({distanceKm.toFixed(1)} km) &bull; Arrives by {etaArrival}
+                    </span>
                   </button>
                 </div>
 
                 {deliveryMode === "buzz" && (
-                  <div className="flex items-start gap-1.5 rounded-md bg-amber-500/10 p-2 text-[11px] leading-tight text-amber-700 dark:text-amber-300">
-                    <Zap className="mt-0.5 size-3 shrink-0 fill-amber-500 text-amber-500" aria-hidden="true" />
-                    <span>
-                      <strong>⚡ Buzz Delivery (Chennai Only):</strong> Fast priority dispatch available exclusively within Chennai.{SHOW_BUZZ_EXTRA_CHARGES ? " Extra delivery fees apply." : ""}
-                    </span>
+                  <div className="flex items-center justify-between gap-1.5 rounded-md bg-amber-500/10 p-2.5 text-[11px] leading-tight text-amber-700 dark:text-amber-300">
+                    <div className="flex items-start gap-1.5">
+                      <Zap className="mt-0.5 size-3 shrink-0 fill-amber-500 text-amber-500" aria-hidden="true" />
+                      <span>
+                        <strong>⚡ Delivering to:</strong> {deliveryAddress.addressLine ? deliveryAddress.addressLine.split(",")[0] : "Chennai"} ({distanceKm.toFixed(1)} km away).
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={openLocationModal}
+                      className="font-bold underline text-amber-800 dark:text-amber-200 cursor-pointer shrink-0 ml-1 hover:opacity-80"
+                    >
+                      Change
+                    </button>
                   </div>
                 )}
               </div>

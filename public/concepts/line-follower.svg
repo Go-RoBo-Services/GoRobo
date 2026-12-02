@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Background Gradients -->
+    <radialGradient id="lfBg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="45%" stop-color="#0a0e17"/>
+      <stop offset="100%" stop-color="#020408"/>
+    </radialGradient>
+    <radialGradient id="lineGlow" cx="50%" cy="60%" r="40%">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.25"/>
+      <stop offset="60%" stop-color="#b91c1c" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#b91c1c" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Component Gradients -->
+    <linearGradient id="lfChassis" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="arduinoBlue" x1="0%" y1="0%" x2="100%" y2="60%">
+      <stop offset="0%" stop-color="#0891b2"/>
+      <stop offset="40%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="trackFloor" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+
+    <!-- Filters -->
+    <filter id="redNeon" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="cyanGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="lfShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="24" stdDeviation="28" flood-color="#000000" flood-opacity="0.85"/>
+    </filter>
+  </defs>
+
+  <!-- 1. Background -->
+  <rect width="1024" height="1024" fill="url(#lfBg)"/>
+  <rect width="1024" height="1024" fill="url(#lineGlow)"/>
+
+  <!-- 2. Test Arena Floor & High-Contrast Curved Black Tape Track -->
+  <g id="trackFloorPlane" opacity="0.4">
+    <!-- Isometric Floor Surface -->
+    <path d="M -100 660 L 512 280 L 1124 660 L 512 1040 Z" fill="url(#trackFloor)" stroke="#475569" stroke-width="1.5"/>
+    <!-- Floor Grid Markings -->
+    <g stroke="#64748b" stroke-width="0.8" opacity="0.3">
+      <line x1="50" y1="560" x2="850" y2="560"/>
+      <line x1="150" y1="620" x2="950" y2="620"/>
+      <line x1="250" y1="680" x2="1050" y2="680"/>
+      <line x1="200" y1="460" x2="400" y2="860"/>
+      <line x1="400" y1="340" x2="600" y2="740"/>
+      <line x1="600" y1="220" x2="800" y2="620"/>
+    </g>
+    <!-- High-Contrast Black Line Following Track Curve -->
+    <path d="M 0 780 C 260 760, 360 620, 480 540 C 600 460, 680 430, 950 410" fill="none" stroke="#020617" stroke-width="48" stroke-linecap="round"/>
+    <path d="M 0 780 C 260 760, 360 620, 480 540 C 600 460, 680 430, 950 410" fill="none" stroke="#0f172a" stroke-width="36" stroke-linecap="round"/>
+    <!-- Center Guide Line -->
+    <path d="M 0 780 C 260 760, 360 620, 480 540 C 600 460, 680 430, 950 410" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="8,6" opacity="0.6"/>
+  </g>
+
+  <!-- Ground Shadow under Robot -->
+  <ellipse cx="460" cy="560" rx="220" ry="85" fill="#020617" opacity="0.9" filter="url(#lfShadow)"/>
+
+  <!-- 3. Line Follower Robot Model (Chassis, Motors, Sensors, Arduino) -->
+  <g id="lineFollowerModel" filter="url(#lfShadow)" transform="translate(230, 310)">
+    <!-- ── REAR CASTER BALL WHEEL (Stainless Steel Ball Pivot) ── -->
+    <ellipse cx="480" cy="180" rx="16" ry="16" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+    <ellipse cx="480" cy="180" rx="8" ry="8" fill="#ffffff" opacity="0.8"/>
+
+    <!-- ── LEFT DRIVE WHEEL (Top Angle) ── -->
+    <g id="leftDriveWheel" transform="translate(320, 50)">
+      <ellipse cx="30" cy="60" rx="24" ry="52" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+      <ellipse cx="28" cy="60" rx="14" ry="32" fill="#f97316" stroke="#ea580c" stroke-width="2"/>
+      <circle cx="28" cy="60" r="5" fill="#cbd5e1"/>
+    </g>
+
+    <!-- ── RIGHT DRIVE WHEEL (Bottom Angle) ── -->
+    <g id="rightDriveWheel" transform="translate(180, 240)">
+      <ellipse cx="30" cy="60" rx="26" ry="56" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+      <ellipse cx="28" cy="60" rx="15" ry="34" fill="#f97316" stroke="#ea580c" stroke-width="2"/>
+      <circle cx="28" cy="60" r="6" fill="#cbd5e1"/>
+    </g>
+
+    <!-- ── MAIN ACRYLIC CHASSIS (Aggressive Wedge/Arrow Shape) ── -->
+    <path d="M 60 210 L 260 90 L 510 180 L 310 300 Z" fill="url(#lfChassis)" stroke="#38bdf8" stroke-width="2.5"/>
+
+    <!-- ── ARDUINO UNO R3 CONTROLLER (Center Deck) ── -->
+    <g id="arduinoUno" transform="translate(200, 110)">
+      <path d="M 0 35 L 120 -15 L 195 25 L 75 75 Z" fill="url(#arduinoBlue)" stroke="#38bdf8" stroke-width="2"/>
+      <!-- Silver Crystal Oscillator -->
+      <ellipse cx="90" cy="22" rx="6" ry="12" fill="#cbd5e1" stroke="#94a3b8"/>
+      <!-- ATmega328P DIP Chip -->
+      <path d="M 70 30 L 140 0 L 150 7 L 80 37 Z" fill="#0f172a" stroke="#475569" stroke-width="1"/>
+      <!-- USB Type B Port -->
+      <path d="M 5 28 L 25 18 L 30 25 L 10 35 Z" fill="#94a3b8" stroke="#cbd5e1"/>
+      <!-- Power Indicator LED -->
+      <circle cx="50" cy="35" r="3" fill="#22c55e" filter="url(#cyanGlow)"/>
+    </g>
+
+    <!-- ── L298N DUAL MOTOR DRIVER BOARD ── -->
+    <g id="l298nCompact" transform="translate(320, 150)">
+      <path d="M 0 25 L 75 -10 L 120 12 L 45 47 Z" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
+      <path d="M 25 10 L 65 -8 L 85 2 L 45 20 Z" fill="#020617" stroke="#475569" stroke-width="1"/>
+    </g>
+
+    <!-- ── 5-CHANNEL IR SENSOR ARRAY (Front Nose Bar) ── -->
+    <g id="irSensorBar" transform="translate(30, 200)">
+      <!-- Front Mounting PCB Bar -->
+      <path d="M -15 20 L 75 -25 L 85 -10 L -5 35 Z" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
+      
+      <!-- 5 IR Phototransistor Pairs (Emitter + Receiver) -->
+      <!-- Sensor 1 (Far Left) -->
+      <circle cx="-5" cy="22" r="4" fill="#0f172a" stroke="#ef4444" stroke-width="1.5"/>
+      <circle cx="-5" cy="22" r="2" fill="#ef4444" filter="url(#redNeon)"/>
+      <line x1="-5" y1="24" x2="-20" y2="70" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3,3" opacity="0.8"/>
+
+      <!-- Sensor 2 (Left Center) -->
+      <circle cx="15" cy="11" r="4" fill="#0f172a" stroke="#ef4444" stroke-width="1.5"/>
+      <circle cx="15" cy="11" r="2" fill="#ef4444" filter="url(#redNeon)"/>
+      <line x1="15" y1="13" x2="5" y2="60" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3,3" opacity="0.8"/>
+
+      <!-- Sensor 3 (Center - On Line!) -->
+      <circle cx="35" cy="0" r="5" fill="#0f172a" stroke="#22c55e" stroke-width="2"/>
+      <circle cx="35" cy="0" r="3" fill="#22c55e" filter="url(#cyanGlow)"/>
+      <line x1="35" y1="2" x2="30" y2="50" stroke="#22c55e" stroke-width="2.5" opacity="0.9"/>
+      <circle cx="30" cy="50" r="4" fill="#22c55e" filter="url(#cyanGlow)"/>
+
+      <!-- Sensor 4 (Right Center) -->
+      <circle cx="55" cy="-11" r="4" fill="#0f172a" stroke="#ef4444" stroke-width="1.5"/>
+      <circle cx="55" cy="-11" r="2" fill="#ef4444" filter="url(#redNeon)"/>
+      <line x1="55" y1="-9" x2="55" y2="40" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3,3" opacity="0.8"/>
+
+      <!-- Sensor 5 (Far Right) -->
+      <circle cx="75" cy="-22" r="4" fill="#0f172a" stroke="#ef4444" stroke-width="1.5"/>
+      <circle cx="75" cy="-22" r="2" fill="#ef4444" filter="url(#redNeon)"/>
+      <line x1="75" y1="-20" x2="80" y2="30" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3,3" opacity="0.8"/>
+    </g>
+
+    <!-- Signal Ribbon Cable (Rainbow Colors) -->
+    <path d="M 60 190 C 110 180, 140 160, 200 135" stroke="#ef4444" stroke-width="2" fill="none"/>
+    <path d="M 64 192 C 114 182, 144 162, 204 137" stroke="#eab308" stroke-width="2" fill="none"/>
+    <path d="M 68 194 C 118 184, 148 164, 208 139" stroke="#22c55e" stroke-width="2" fill="none"/>
+    <path d="M 72 196 C 122 186, 152 166, 212 141" stroke="#3b82f6" stroke-width="2" fill="none"/>
+  </g>
+
+  <!-- 4. HUD Blueprint Overlay & PID Telemetry -->
+  <g id="hudTitle" transform="translate(50, 60)">
+    <rect x="0" y="0" width="340" height="74" rx="12" fill="#030712" fill-opacity="0.8" stroke="#1e293b" stroke-width="1.5"/>
+    <circle cx="20" cy="24" r="5" fill="#ef4444" filter="url(#redNeon)"/>
+    <text x="34" y="28" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="14" font-weight="900" letter-spacing="1">PID LINE FOLLOWER ROBOT</text>
+    <text x="34" y="48" fill="#f87171" font-family="monospace" font-size="11" font-weight="bold">5-IR OPTICAL TRACKING • 3D CAD</text>
+    <text x="34" y="62" fill="#94a3b8" font-family="monospace" font-size="9">LOOP: 100Hz • Kp=3.5 Ki=0.02 Kd=1.8 • ERROR: 0.0</text>
+  </g>
+
+  <g id="hudSpecs" transform="translate(730, 60)">
+    <rect x="0" y="0" width="244" height="110" rx="12" fill="#030712" fill-opacity="0.8" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="16" y="24" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="900">CONTROL SPECIFICATIONS</text>
+    <text x="16" y="46" fill="#cbd5e1" font-family="sans-serif" font-size="11">▸ 5-Channel IR Reflection Array</text>
+    <text x="16" y="66" fill="#cbd5e1" font-family="sans-serif" font-size="11">▸ Arduino Uno PID Control Loop</text>
+    <text x="16" y="86" fill="#cbd5e1" font-family="sans-serif" font-size="11">▸ Differential BO Gearmotors</text>
+    <text x="16" y="102" fill="#cbd5e1" font-family="sans-serif" font-size="11">▸ Low Center of Gravity Caster</text>
+  </g>
+
+  <!-- Technical Pointer 1: 5-IR Array -->
+  <g transform="translate(240, 480)">
+    <circle cx="0" cy="0" r="4" fill="#ef4444" filter="url(#redNeon)"/>
+    <polyline points="0,0 -40,40 -120,40" stroke="#ef4444" stroke-width="1.5" fill="none"/>
+    <text x="-120" y="32" fill="#f87171" font-family="monospace" font-size="10" font-weight="bold">5-IR SENSOR ARRAY</text>
+    <text x="-120" y="44" fill="#94a3b8" font-family="monospace" font-size="9">Differential ground reflectivity</text>
+  </g>
+
+  <!-- Technical Pointer 2: Arduino Uno PID Loop -->
+  <g transform="translate(480, 400)">
+    <circle cx="0" cy="0" r="4" fill="#38bdf8" filter="url(#cyanGlow)"/>
+    <polyline points="0,0 40,-40 140,-40" stroke="#38bdf8" stroke-width="1.5" fill="none"/>
+    <text x="50" y="-48" fill="#38bdf8" font-family="monospace" font-size="10" font-weight="bold">ARDUINO UNO R3</text>
+    <text x="50" y="-36" fill="#94a3b8" font-family="monospace" font-size="9">PID steer loop error correction</text>
+  </g>
+
+  <!-- Bottom Brand -->
+  <g transform="translate(50, 950)">
+    <text x="0" y="0" fill="#475569" font-family="monospace" font-size="11" letter-spacing="2">GO ROBO AI SYSTEM ARCHITECT • HIGH FIDELITY CONCEPT BLUEPRINT</text>
+  </g>
+  <g transform="translate(850, 950)">
+    <text x="0" y="0" fill="#f87171" font-family="monospace" font-size="11" font-weight="bold">PRECISION TRACKER</text>
+  </g>
+</svg>

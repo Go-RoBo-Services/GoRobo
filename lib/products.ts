@@ -16,17 +16,29 @@ export function formatINR(value: number): string {
 }
 
 export function applyMargin(basePrice: number): number {
+  const p = Number(basePrice) || 0
+  if (p <= 0) return 0
   let margin = 0
-  if (basePrice >= 3000) margin = 150
-  else if (basePrice >= 999) margin = 70
-  else if (basePrice >= 400) margin = 50
-  else if (basePrice >= 230) margin = 35
-  else if (basePrice >= 150) margin = 20
-  else if (basePrice >= 70) margin = 15
-  else if (basePrice >= 30) margin = 7
-  else if (basePrice >= 10) margin = 3
-  else margin = 1
-  return basePrice + margin
+  if (p < 5) {
+    margin = 1
+  } else if (p <= 10) {
+    margin = 5
+  } else if (p <= 50) {
+    margin = 10
+  } else if (p <= 100) {
+    margin = 25
+  } else if (p <= 200) {
+    margin = 50
+  } else if (p <= 500) {
+    margin = 100
+  } else if (p <= 750) {
+    margin = 150
+  } else if (p <= 1000) {
+    margin = 200
+  } else {
+    margin = 300
+  }
+  return Math.round((p + margin) * 100) / 100
 }
 
 const raw: Array<Omit<Product, "id" | "price" | "inStock"> & { price?: number; inStock?: boolean }> = [

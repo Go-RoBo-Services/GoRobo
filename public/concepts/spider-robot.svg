@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Background Gradients -->
+    <radialGradient id="spiderBg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#181528"/>
+      <stop offset="45%" stop-color="#0d0c18"/>
+      <stop offset="100%" stop-color="#030206"/>
+    </radialGradient>
+    <radialGradient id="purpleGlow" cx="50%" cy="45%" r="35%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.3"/>
+      <stop offset="70%" stop-color="#7e22ce" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#7e22ce" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Component Colors & Gradients -->
+    <linearGradient id="spiderChassis" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="sg90Blue" x1="0%" y1="0%" x2="100%" y2="60%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="40%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="legLimb" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="50%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="servoHorn" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+
+    <!-- Filters -->
+    <filter id="purpleNeon" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="cyanNeon" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="spiderShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="28" stdDeviation="30" flood-color="#000000" flood-opacity="0.9"/>
+    </filter>
+  </defs>
+
+  <!-- 1. Background -->
+  <rect width="1024" height="1024" fill="url(#spiderBg)"/>
+  <rect width="1024" height="1024" fill="url(#purpleGlow)"/>
+
+  <!-- 2. Isometric Grid Floor Ground Plane -->
+  <g opacity="0.22">
+    <path d="M-200 700 L512 280 L1224 700 L512 1120 Z" fill="none" stroke="#a855f7" stroke-width="1.2"/>
+    <path d="M-100 640 L512 280 L1124 640" stroke="#a855f7" stroke-width="0.8"/>
+    <path d="M0 580 L512 280 L1024 580" stroke="#a855f7" stroke-width="0.8"/>
+    <path d="M100 520 L512 280 L924 520" stroke="#a855f7" stroke-width="0.8"/>
+    <path d="M200 460 L512 280 L824 460" stroke="#a855f7" stroke-width="0.8"/>
+
+    <path d="M100 480 L790 830" stroke="#a855f7" stroke-width="0.8"/>
+    <path d="M200 420 L890 770" stroke="#a855f7" stroke-width="0.8"/>
+    <path d="M300 360 L990 710" stroke="#a855f7" stroke-width="0.8"/>
+    <path d="M-100 590 L590 940" stroke="#a855f7" stroke-width="0.8"/>
+    <path d="M0 650 L690 1000" stroke="#a855f7" stroke-width="0.8"/>
+  </g>
+
+  <!-- Ground Stance Target Circles (Kinematic Foot Targets) -->
+  <ellipse cx="230" cy="720" rx="35" ry="16" fill="none" stroke="#a855f7" stroke-width="2" filter="url(#purpleNeon)"/>
+  <circle cx="230" cy="720" r="4" fill="#c084fc"/>
+  <ellipse cx="780" cy="720" rx="35" ry="16" fill="none" stroke="#a855f7" stroke-width="2" filter="url(#purpleNeon)"/>
+  <circle cx="780" cy="720" r="4" fill="#c084fc"/>
+  <ellipse cx="320" cy="520" rx="26" ry="12" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <ellipse cx="700" cy="520" rx="26" ry="12" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+  <!-- Body Shadow on Floor -->
+  <ellipse cx="512" cy="650" rx="220" ry="80" fill="#020617" opacity="0.85" filter="url(#spiderShadow)"/>
+
+  <!-- 3. Quadruped Robot Model -->
+  <g id="spiderRobot" filter="url(#spiderShadow)" transform="translate(160, 260)">
+    <!-- ── REAR LEFT LEG (Background) ── -->
+    <g id="rearLeftLeg">
+      <path d="M 260 180 L 160 140 L 140 240" fill="none" stroke="url(#legLimb)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Knee Joint SG90 -->
+      <rect x="145" y="125" width="28" height="28" rx="4" fill="url(#sg90Blue)" stroke="#38bdf8" stroke-width="1.5"/>
+    </g>
+
+    <!-- ── REAR RIGHT LEG (Background) ── -->
+    <g id="rearRightLeg">
+      <path d="M 460 180 L 560 140 L 580 240" fill="none" stroke="url(#legLimb)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="545" y="125" width="28" height="28" rx="4" fill="url(#sg90Blue)" stroke="#38bdf8" stroke-width="1.5"/>
+    </g>
+
+    <!-- ── MAIN CENTRAL BODY CHASSIS (Hexagonal Dark Deck) ── -->
+    <g id="chassisBody" transform="translate(200, 160)">
+      <!-- Lower Body Shell -->
+      <path d="M 80 0 L 240 0 L 300 70 L 240 140 L 80 140 L 20 70 Z" fill="url(#spiderChassis)" stroke="#7c3aed" stroke-width="2.5"/>
+      <!-- Top Cover Plate with Hex Cutouts -->
+      <path d="M 90 15 L 230 15 L 285 70 L 230 125 L 90 125 L 35 70 Z" fill="#090d16" stroke="#c084fc" stroke-width="1.5"/>
+
+      <!-- PCA9685 16-Channel PWM Servo Controller (Center Deck) -->
+      <g id="pca9685Board" transform="translate(85, 30)">
+        <rect x="0" y="0" width="150" height="70" rx="4" fill="#1e1b4b" stroke="#3b82f6" stroke-width="2"/>
+        <!-- Terminal Block Green -->
+        <rect x="5" y="5" width="22" height="18" rx="2" fill="#15803d" stroke="#22c55e" stroke-width="1"/>
+        <!-- Main PCA9685 IC Chip -->
+        <rect x="55" y="20" width="40" height="30" rx="2" fill="#0f172a" stroke="#64748b" stroke-width="1"/>
+        <text x="60" y="38" fill="#38bdf8" font-family="monospace" font-size="7" font-weight="bold">PCA9685</text>
+        <!-- 3-Pin Servo Header Bank (16 Channels) -->
+        <g stroke="#fbbf24" stroke-width="2">
+          <line x1="110" y1="12" x2="140" y2="12"/>
+          <line x1="110" y1="22" x2="140" y2="22"/>
+          <line x1="110" y1="32" x2="140" y2="32"/>
+          <line x1="110" y1="42" x2="140" y2="42"/>
+          <line x1="110" y1="52" x2="140" y2="52"/>
+        </g>
+        <!-- Power Status LED -->
+        <circle cx="40" cy="15" r="3" fill="#22c55e" filter="url(#cyanNeon)"/>
+      </g>
+
+      <!-- Arduino Nano Controller Board (Stacked Offset) -->
+      <g id="arduinoNano" transform="translate(110, 60)">
+        <rect x="0" y="0" width="100" height="40" rx="3" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
+        <!-- ATmega328P Chip -->
+        <rect x="35" y="10" width="24" height="20" rx="2" fill="#0f172a"/>
+        <!-- USB Type-C Port -->
+        <rect x="-4" y="12" width="8" height="16" rx="2" fill="#94a3b8"/>
+        <!-- Status LEDs -->
+        <circle cx="80" cy="15" r="2" fill="#ef4444"/>
+        <circle cx="80" cy="25" r="2" fill="#3b82f6" filter="url(#cyanNeon)"/>
+      </g>
+    </g>
+
+    <!-- ── HEAD: ULTRASONIC SENSOR "EYES" ── -->
+    <g id="sensorHead" transform="translate(320, 110)">
+      <rect x="0" y="0" width="80" height="36" rx="6" fill="#0284c7" stroke="#38bdf8" stroke-width="2"/>
+      <!-- Dual Eye Transducers -->
+      <circle cx="24" cy="18" r="14" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+      <circle cx="24" cy="18" r="9" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+      <circle cx="56" cy="18" r="14" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+      <circle cx="56" cy="18" r="9" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+      <!-- Sonar Target Sweep -->
+      <path d="M 24 18 L 10 -15" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,3" filter="url(#cyanNeon)"/>
+      <path d="M 56 18 L 70 -15" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,3" filter="url(#cyanNeon)"/>
+    </g>
+
+    <!-- ── FOREGROUND LEFT LEG (Articulated 2-DOF) ── -->
+    <g id="frontLeftLeg">
+      <!-- Hip Servo (SG90 Blue) -->
+      <rect x="230" y="240" width="34" height="32" rx="4" fill="url(#sg90Blue)" stroke="#38bdf8" stroke-width="2"/>
+      <circle cx="247" cy="256" r="6" fill="url(#servoHorn)"/>
+      <!-- Upper Leg Limb (Femur) -->
+      <path d="M 247 256 L 150 320" stroke="url(#legLimb)" stroke-width="18" stroke-linecap="round"/>
+      <path d="M 247 256 L 150 320" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+      <!-- Knee Servo (SG90 Blue) -->
+      <rect x="130" y="305" width="36" height="34" rx="4" fill="url(#sg90Blue)" stroke="#38bdf8" stroke-width="2"/>
+      <circle cx="148" cy="322" r="7" fill="url(#servoHorn)"/>
+      <!-- Lower Leg Limb (Tibia) -->
+      <path d="M 148 322 L 70 460" stroke="url(#legLimb)" stroke-width="16" stroke-linecap="round"/>
+      <path d="M 148 322 L 70 460" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+      <!-- Footpad Contact Tip with Purple Neon Glow -->
+      <circle cx="70" cy="460" r="9" fill="#c084fc" filter="url(#purpleNeon)"/>
+      <circle cx="70" cy="460" r="4" fill="#ffffff"/>
+    </g>
+
+    <!-- ── FOREGROUND RIGHT LEG (Articulated 2-DOF) ── -->
+    <g id="frontRightLeg">
+      <!-- Hip Servo -->
+      <rect x="450" y="240" width="34" height="32" rx="4" fill="url(#sg90Blue)" stroke="#38bdf8" stroke-width="2"/>
+      <circle cx="467" cy="256" r="6" fill="url(#servoHorn)"/>
+      <!-- Upper Leg Limb -->
+      <path d="M 467 256 L 570 320" stroke="url(#legLimb)" stroke-width="18" stroke-linecap="round"/>
+      <path d="M 467 256 L 570 320" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+      <!-- Knee Servo -->
+      <rect x="555" y="305" width="36" height="34" rx="4" fill="url(#sg90Blue)" stroke="#38bdf8" stroke-width="2"/>
+      <circle cx="573" cy="322" r="7" fill="url(#servoHorn)"/>
+      <!-- Lower Leg Limb -->
+      <path d="M 573 322 L 620 460" stroke="url(#legLimb)" stroke-width="16" stroke-linecap="round"/>
+      <path d="M 573 322 L 620 460" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+      <!-- Footpad Contact Tip -->
+      <circle cx="620" cy="460" r="9" fill="#c084fc" filter="url(#purpleNeon)"/>
+      <circle cx="620" cy="460" r="4" fill="#ffffff"/>
+    </g>
+
+    <!-- Kinematic Joint Vector Trajectory Arcs -->
+    <path d="M 148 322 C 100 370, 60 410, 70 460" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="4,4" fill="none"/>
+    <path d="M 573 322 C 600 370, 610 410, 620 460" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="4,4" fill="none"/>
+  </g>
+
+  <!-- 4. HUD Blueprint Overlay & Specs -->
+  <g id="hudTitle" transform="translate(50, 60)">
+    <rect x="0" y="0" width="340" height="74" rx="12" fill="#030712" fill-opacity="0.8" stroke="#1e1b4b" stroke-width="1.5"/>
+    <circle cx="20" cy="24" r="5" fill="#a855f7" filter="url(#purpleNeon)"/>
+    <text x="34" y="28" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="14" font-weight="900" letter-spacing="1">QUADRUPED SPIDER ROBOT</text>
+    <text x="34" y="48" fill="#c084fc" font-family="monospace" font-size="11" font-weight="bold">8-SERVO INVERSE KINEMATICS • 3D CAD</text>
+    <text x="34" y="62" fill="#94a3b8" font-family="monospace" font-size="9">GAIT: CREEP &amp; TURN • PCA9685 I2C • 2-DOF/LEG</text>
+  </g>
+
+  <g id="hudSpecs" transform="translate(730, 60)">
+    <rect x="0" y="0" width="244" height="110" rx="12" fill="#030712" fill-opacity="0.8" stroke="#1e1b4b" stroke-width="1.5"/>
+    <text x="16" y="24" fill="#a855f7" font-family="monospace" font-size="11" font-weight="900">ACTUATION METRICS</text>
+    <text x="16" y="46" fill="#cbd5e1" font-family="sans-serif" font-size="11">▸ 8× SG90 9g Micro Servos</text>
+    <text x="16" y="66" fill="#cbd5e1" font-family="sans-serif" font-size="11">▸ PCA9685 16-Channel PWM</text>
+    <text x="16" y="86" fill="#cbd5e1" font-family="sans-serif" font-size="11">▸ Arduino Nano Microcontroller</text>
+    <text x="16" y="102" fill="#cbd5e1" font-family="sans-serif" font-size="11">▸ HC-SR04 Sonar Head</text>
+  </g>
+
+  <!-- Pointer 1: Knee Actuator -->
+  <g transform="translate(300, 580)">
+    <circle cx="0" cy="0" r="4" fill="#38bdf8" filter="url(#cyanNeon)"/>
+    <polyline points="0,0 -40,-40 -120,-40" stroke="#38bdf8" stroke-width="1.5" fill="none"/>
+    <text x="-120" y="-48" fill="#38bdf8" font-family="monospace" font-size="10" font-weight="bold">SG90 KNEE SERVO</text>
+    <text x="-120" y="-36" fill="#94a3b8" font-family="monospace" font-size="9">180° rotation, 1.8 kg/cm</text>
+  </g>
+
+  <!-- Pointer 2: PWM Driver -->
+  <g transform="translate(520, 390)">
+    <circle cx="0" cy="0" r="4" fill="#a855f7" filter="url(#purpleNeon)"/>
+    <polyline points="0,0 40,-40 140,-40" stroke="#a855f7" stroke-width="1.5" fill="none"/>
+    <text x="50" y="-48" fill="#c084fc" font-family="monospace" font-size="10" font-weight="bold">PCA9685 PWM SHIELD</text>
+    <text x="50" y="-36" fill="#94a3b8" font-family="monospace" font-size="9">Dedicated I2C 12-bit servo clock</text>
+  </g>
+
+  <!-- Bottom Brand -->
+  <g transform="translate(50, 950)">
+    <text x="0" y="0" fill="#475569" font-family="monospace" font-size="11" letter-spacing="2">GO ROBO AI SYSTEM ARCHITECT • HIGH FIDELITY CONCEPT BLUEPRINT</text>
+  </g>
+  <g transform="translate(850, 950)">
+    <text x="0" y="0" fill="#a855f7" font-family="monospace" font-size="11" font-weight="bold">BIOMIMETIC WALKER</text>
+  </g>
+</svg>

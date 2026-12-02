@@ -4,26 +4,48 @@ import { AmazeThemeProvider } from '@/components/amaze-theme-provider'
 import { AppShell } from '@/components/app-shell'
 import './globals.css'
 
+// Suppress React 19 false-positive console error for next-themes script tag
+if (typeof console !== 'undefined') {
+  const originalError = console.error
+  console.error = (...args: unknown[]) => {
+    if (
+      typeof args[0] === 'string' &&
+      args[0].includes('Encountered a script tag while rendering React component')
+    ) {
+      return
+    }
+    originalError.apply(console, args)
+  }
+}
+
 export const metadata: Metadata = {
-  title: 'Go RoBo — Robotics & DIY Electronics Catalog',
+  title: 'Go RoBo — Robotics Components Delivered in Minutes',
   description:
-    'Go RoBo: browse robotics and electronics components by category — sensors, ESP boards, batteries, motors, resistors and more. All prices excluding tax.',
+    'Go RoBo delivers robotics and electronics components in minutes. Sensors, microcontrollers, motors, batteries & ESCs dispatched instantly via hyperlocal express in Chennai and express pan-India.',
+  manifest: '/manifest.json',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'Go RoBo',
+  },
   icons: {
     icon: [
       {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
+        url: '/icons/icon-192x192.png',
+        sizes: '192x192',
+        type: 'image/png',
       },
       {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
+        url: '/icons/icon-512x512.png',
+        sizes: '512x512',
+        type: 'image/png',
       },
       {
         url: '/icon.svg',
         type: 'image/svg+xml',
       },
     ],
-    apple: '/apple-icon.png',
+    apple: '/icons/icon-192x192.png',
   },
 }
 

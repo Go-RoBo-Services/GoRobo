@@ -1,10 +1,21 @@
 {
-  "rev": "ce7fb4e5fc",
-  "generatedAt": "2026-08-26T03:16:05.478Z",
-  "apiLastUpdate": "2026-08-26 01:29:54.187586+00",
-  "count": 6568,
-  "source": "amazecc-api",
+  "rev": "49776850b9",
+  "generatedAt": "2026-10-21T13:54:29.225Z",
+  "apiLastUpdate": "2026-10-21T13:54:29.228Z",
+  "count": 6643,
+  "source": "robu.in-scraper-tiered",
+  "pricingRule": {
+    "under5": "+1",
+    "upTo10": "+5",
+    "under50": "+10",
+    "under100": "+25",
+    "under200": "+50",
+    "under500": "+100",
+    "under750": "+150",
+    "under1000": "+200",
+    "above1000": "+300"
+  },
   "files": {
-    "index": "./index.ce7fb4e5fc.json"
+    "index": "./index.49776850b9.json"
   }
 }

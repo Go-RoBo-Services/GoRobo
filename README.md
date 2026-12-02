@@ -17,9 +17,8 @@
 * ⚡ **Development Boards** — Arduino, ESP, STM32 and related boards.
 * 📡 **Sensors & Modules** — A large collection of sensors and electronic modules.
 * 🔌 **Power & Electronics** — Power supplies, converters, resistors, capacitors, transistors, ICs, relays, and accessories.
-* 📦 **Component Inquiries** — Browse, filter, and inquire about individual parts.
-* 💬 **Direct Support** — Contact the Go RoBo team through WhatsApp or email.
-* 🧑‍💻 **Open Source** — Dedicated section for open-source initiatives and projects.
+* 💬 **Direct Support** — Contact the Go RoBo team through WhatsApp or email (goroboservices@gmail.com).
+* 🔒 **Proprietary Platform** — Dedicated maker catalog and automated quotation engine.
 
 ---
 
@@ -87,3 +86,10 @@ The website provides a simple component-browsing workflow:
                      │    Details    │
                      └───────┬───────┘
 ```
+
+---
+
+## 🔒 License & Intellectual Property
+
+Copyright © 2026 Go RoBo Services. All Rights Reserved.  
+This software, database, and documentation are proprietary and confidential. Open-source distribution is prohibited.

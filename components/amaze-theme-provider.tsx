@@ -3,6 +3,20 @@
 import { useEffect, useRef } from "react"
 import { ThemeProvider, useColorPalette, useTheme } from "@amazecontinuityprojects/amazeui"
 
+// Suppress React 19 false-positive console error for next-themes inline script tag
+if (typeof console !== "undefined") {
+  const originalError = console.error
+  console.error = (...args: unknown[]) => {
+    if (
+      typeof args[0] === "string" &&
+      args[0].includes("Encountered a script tag while rendering React component")
+    ) {
+      return
+    }
+    originalError.apply(console, args)
+  }
+}
+
 function PaletteInitializer() {
   const { setPaletteId } = useColorPalette()
 
@@ -52,6 +66,7 @@ export function AmazeThemeProvider({ children }: { children: React.ReactNode }) 
       enableSystem={false}
       disableTransitionOnChange
       value={{ light: "light", dark: "dark" }}
+      scriptProps={{ async: true }}
     >
       <PaletteInitializer />
       <PaletteSyncer />

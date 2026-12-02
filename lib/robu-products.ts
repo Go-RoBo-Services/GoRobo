@@ -1,109 +1,1089 @@
 import type { Product } from "@/lib/products"
 
+/**
+ * Top Robu.in Components with Tiered Pricing applied:
+ * Generated on 2026-10-21T13:54:29.253Z
+ * Total Catalog Size: 6643 components
+ */
 export const robuProducts: Product[] = [
-  { id: "2635040", name: "Pro-Range-D4006-620KV CCW Brushless Drone Motor", category: "pro-range-drone-motors", description: "Pro-Range-D4006-620KV CCW Brushless Drone Motor", price: 2289, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/07/R219123-1-1.jpg", inStock: false },
-  { id: "2635039", name: "Pro-Range-DX2312-960KV CW Brushless Drone Motor", category: "pro-range-drone-motors", description: "Pro-Range-DX2312-960KV CW Brushless Drone Motor", price: 1029, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/07/R219100-1.jpg", inStock: true },
-  { id: "2635037", name: "Pro-Range-DX2312-960KV CCW Brushless Drone Motor", category: "pro-range-drone-motors", description: "Pro-Range-DX2312-960KV CCW Brushless Drone Motor", price: 1029, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/07/R219101-1.jpg", inStock: true },
-  { id: "3410974", name: "EDITHFPV Bluejet Thunder 50A Drone ESC", category: "esc-speed-controller", description: "EDITHFPV Bluejet Thunder 50A Drone ESC", price: 2199, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3410974/Oj6sRE0JwJe87eJPlG6cKKIGZUEscg6OVqN0rXbK.webp", inStock: true },
-  { id: "3373074", name: "Hobbywing XRotor PRO 60A Brushless ESC", category: "esc-speed-controller", description: "Hobbywing XRotor PRO 60A Brushless ESC", price: 4539, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3373074/wt0F8SJP65zTP81arOf6QQW8I3G8mO6K3YwYbB3v.webp", inStock: false },
-  { id: "3168855", name: "Thunder 300A 24S High Voltage Electronic Speed Controller (ESC) – 150A Continuous, 300A Peak", category: "esc-speed-controller", description: "Thunder 300A 24S High Voltage Electronic Speed Controller (ESC) – 150A Continuous, 300A Peak", price: 157449, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3168855/jfeCQjQyE1LYUs4dPyG2X5ybuODmyLBtgZVJjv4k.webp", inStock: true },
-  { id: "3005339", name: "CaddxFPV Infra V2 Camera", category: "fpv-cameras", description: "CaddxFPV Infra V2 Camera", price: 14459, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3005339/uAozUaZyiSI7ndie7GMKBnYV67Y3JizMj6bd5p3u.webp", inStock: false },
-  { id: "127315", name: "RunCam Nano 650TVL FPV Camera", category: "fpv-cameras", description: "RunCam Nano 650TVL FPV Camera", price: 1599, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/06/127315.jpg", inStock: false },
-  { id: "87854", name: "RunCam Eagle 2 Pro 800 TVL FPV Camera", category: "fpv-cameras", description: "RunCam Eagle 2 Pro 800 TVL FPV Camera", price: 4899, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/06/87854.jpg", inStock: false },
-  { id: "3410772", name: "Orqa RapidFIRE 5.8GHz FPV VRX Module with Dual Signal Processing", category: "fpv-transmitter", description: "Orqa RapidFIRE 5.8GHz FPV VRX Module with Dual Signal Processing", price: 35279, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2026/04/0.1-10.jpg", inStock: false },
-  { id: "130313", name: "TBS Triumph Circular Polarized Antenna RP-SMA (Copy)", category: "fpv-transmitter", description: "TBS Triumph Circular Polarized Antenna RP-SMA (Copy)", price: 439, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2018/10/4.png", inStock: false },
-  { id: "127297", name: "3DR Single TTL MINI Radio Telemetry 433MHz 500mW for PIXHAWK and APM FC", category: "fpv-transmitter", description: "3DR Single TTL MINI Radio Telemetry 433MHz 500mW for PIXHAWK and APM FC", price: 7289, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2018/10/3.jpg", inStock: true },
-  { id: "3410771", name: "ORQA FPV.One Pilot Professional Drone FPV Goggles", category: "fpv-goggles", description: "ORQA FPV.One Pilot Professional Drone FPV Goggles", price: 121379, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2026/04/0.1-2.jpg", inStock: false },
-  { id: "3017805", name: "Walksnail Patch Antenna V2 for Avatar HD Goggles X", category: "fpv-goggles", description: "Walksnail Patch Antenna V2 for Avatar HD Goggles X", price: 2959, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/09/20-2.jpg", inStock: false },
-  { id: "2535277", name: "SpeedyBee Goggles V3 BEC V2", category: "fpv-goggles", description: "SpeedyBee Goggles V3 BEC V2", price: 2279, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/03/SpeedyBee-Goggles-.jpg", inStock: false },
-  { id: "3447704", name: "SparkPNT GPS-28139 GNSS Flex Module - LG290P, Quad-Band RTK", category: "gps-module", description: "SparkPNT GPS-28139 GNSS Flex Module - LG290P, Quad-Band RTK", price: 14879, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/https://robu-prod-media.s3.ap-south-1.amazonaws.com/media/2026/08/0sASR7MamHV5JDWUqwXr5anMhSDdn4piwktPmGJd.webp", inStock: true },
-  { id: "3447691", name: "SparkFun Allband GNSS RTK Breakout - ZED-X20P (Qwiic)", category: "gps-module", description: "SparkFun Allband GNSS RTK Breakout - ZED-X20P (Qwiic)", price: 39189, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/https://robu-prod-media.s3.ap-south-1.amazonaws.com/media/2026/08/X62v4iSCCT4dtNPtjyOK5Rx0y44MI8GB9Em9Uj4z.webp", inStock: false },
-  { id: "3447688", name: "SparkFun GPS-24114 GNSS Dual-Band L1/L5 Breakout - NEO-F10N, SMA Antenna", category: "gps-module", description: "SparkFun GPS-24114 GNSS Dual-Band L1/L5 Breakout - NEO-F10N, SMA Antenna", price: 6759, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/https://robu-prod-media.s3.ap-south-1.amazonaws.com/media/2026/08/w3DPXerGZlUZ361BfMfLbhiYRVBxi3S0h3rPAQsk.webp", inStock: true },
-  { id: "2849834", name: "Holybro  X650 ARF kit (Almost ready to fly)", category: "drone-kit", description: "Holybro  X650 ARF kit (Almost ready to fly)", price: 103609, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/2849834/F9dH57Hor1Rzvh8Iyhb8BmFTQUT7hqujemPSVKPB.webp", inStock: false },
-  { id: "56063", name: "ARF Quadcopter Advanced Combo Kit", category: "drone-kit", description: "ARF Quadcopter Advanced Combo Kit", price: 35019, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/08/56063.jpg", inStock: false },
-  { id: "56061", name: "ARF Quadcopter Upgraded Combo Kit", category: "drone-kit", description: "ARF Quadcopter Upgraded Combo Kit", price: 23369, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/08/56061.jpg", inStock: false },
-  { id: "3446508", name: "DroneCAN Cable (JST-GH 4-Pin to JST-GH 4-Pin, 300 mm)", category: "drone-accessories", description: "DroneCAN Cable (JST-GH 4-Pin to JST-GH 4-Pin, 300 mm)", price: 180, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3446508/pPRMFuOpkIyaDSgaiya95HPPePyILvbhjQm8Lfq5.webp", inStock: false },
-  { id: "3446507", name: "Cube Orange Power Module Cable  – Molex Clik-Mate 2.0 mm 6-Pin | 150 mm | Pixhawk Compatible", category: "drone-accessories", description: "Cube Orange Power Module Cable  – Molex Clik-Mate 2.0 mm 6-Pin | 150 mm | Pixhawk Compatible", price: 590, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3446507/9TeKnN38vnKsAAEaZkjnW03bHAgpEZq1mE1m8bdq.webp", inStock: false },
-  { id: "3444484", name: "SwiftWing DroneCAN 6-Port CAN Bus Splitter – JST-GH 4-Pin, Pixhawk Compatible", category: "drone-accessories", description: "SwiftWing DroneCAN 6-Port CAN Bus Splitter – JST-GH 4-Pin, Pixhawk Compatible", price: 1100, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3444484/Ah7to3LeARUk5CZK8PeC6x4KojfNvX4yotFOkx8x.webp", inStock: true },
-  { id: "3444478", name: "Tarot TL03FLIR Metal 3 Axis Thermal Imaging Gimbal For Flir VUE PRO", category: "drone-gimbal", description: "Tarot TL03FLIR Metal 3 Axis Thermal Imaging Gimbal For Flir VUE PRO", price: 64649, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3444478/2y3XerkGMWgxqgkmDO5YHnDCPrs3bmikcBkUMBRk.webp", inStock: true },
-  { id: "127284", name: "Gimbal Cover for DJI Mavic", category: "drone-gimbal", description: "Gimbal Cover for DJI Mavic", price: 299, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2018/10/71.jpg", inStock: false },
-  { id: "57831", name: "2208 80KV Gimbal Brushless Motor", category: "drone-gimbal", description: "2208 80KV Gimbal Brushless Motor", price: 1189, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2018/02/1-1.jpg", inStock: true },
-  { id: "2044034", name: "Flywoo O3 Air unit ND64 Filter", category: "fpv-camera-filters-and-lenses", description: "Flywoo O3 Air unit ND64 Filter", price: 920, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/05/Flywoo-O3-Air-unit-ND64-Filter.jpg", inStock: true },
-  { id: "2044032", name: "Flywoo O3 Air unit ND16 Filter", category: "fpv-camera-filters-and-lenses", description: "Flywoo O3 Air unit ND16 Filter", price: 979, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/05/Flywoo-O3-Air-unit-ND16-Filter.jpg", inStock: true },
-  { id: "2044033", name: "Flywoo O3 Air unit ND32 Filter", category: "fpv-camera-filters-and-lenses", description: "Flywoo O3 Air unit ND32 Filter", price: 922, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/05/Flywoo-O3-Air-unit-ND32-Filter.jpg", inStock: true },
-  { id: "3447323", name: "Hobbywing  XRotor X6 Plus G2 Motor With 2480 Propeller Combo Kit-CW", category: "60300-kv-agriculture-heavy-lift-drone-motors", description: "Hobbywing  XRotor X6 Plus G2 Motor With 2480 Propeller Combo Kit-CW", price: 13119, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/https://robu-prod-media.s3.ap-south-1.amazonaws.com/media/2026/08/VhlywGbTsmWx7lU5NZULX1StyMrofAPa3pnut3XS.webp", inStock: true },
-  { id: "3447322", name: "Hobbywing  XRotor X6 Plus G2 Motor With 2480 Propeller Combo Kit-CCW", category: "60300-kv-agriculture-heavy-lift-drone-motors", description: "Hobbywing  XRotor X6 Plus G2 Motor With 2480 Propeller Combo Kit-CCW", price: 13119, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/https://robu-prod-media.s3.ap-south-1.amazonaws.com/media/2026/08/PoirYTLzR86cv4LIim3zYg0pA1Bg043DKwNVfZag.webp", inStock: true },
-  { id: "3373062", name: "Hobbywing X11 Plus Motor with 4314 Propeller CW", category: "60300-kv-agriculture-heavy-lift-drone-motors", description: "Hobbywing X11 Plus Motor with 4314 Propeller CW", price: 31559, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3373062/1q4eifZG28ISdtgvmXM5LLwSeqXUfbSFb02ynddy.webp", inStock: true },
-  { id: "3446847", name: "Atomberg - MT2 KV880 Drone motor - 3.05 kg thrust", category: "301-900-kv-industrial-enterprise-uav-motors", description: "Atomberg - MT2 KV880 Drone motor - 3.05 kg thrust", price: 9000, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3446847/jK9L9QMjuRMFJtMuotfT8aPauEqCzG5gJrS4uXrU.webp", inStock: false },
-  { id: "3446845", name: "Atomberg - MT1 KV700 Drone motor - 2.30 kg thrust", category: "301-900-kv-industrial-enterprise-uav-motors", description: "Atomberg - MT1 KV700 Drone motor - 2.30 kg thrust", price: 8000, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3446845/wCn8jGLXqJ7A3J4Kpj94DvY7MrJpKBhcgdMenUoR.webp", inStock: false },
-  { id: "3393848", name: "QPT 3115 KV900 Brushless Motor", category: "301-900-kv-industrial-enterprise-uav-motors", description: "QPT 3115 KV900 Brushless Motor", price: 3879, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3393848/CT64avZsPzES940CFWZYHk8HKvfhyMS1q5PPeuxr.webp", inStock: false },
-  { id: "3393847", name: "QPT 2807 KV1300 Brushless Motor", category: "9011700-kv-long-range-endurance-drone-motors", description: "QPT 2807 KV1300 Brushless Motor", price: 2619, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3393847/0Tnifuyg05jqKly02DZCERxIknJJJW7A9RZoTlp3.webp", inStock: false },
-  { id: "61241", name: "A2212 1000 KV BLDC Brushless DC Motor for Drone", category: "9011700-kv-long-range-endurance-drone-motors", description: "A2212 1000 KV BLDC Brushless DC Motor for Drone", price: 419, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2018/02/9.jpg", inStock: true },
-  { id: "57794", name: "2312 920KVR Brushless DC Motor for Drone (CW Motor Rotation)", category: "9011700-kv-long-range-endurance-drone-motors", description: "2312 920KVR Brushless DC Motor for Drone (CW Motor Rotation)", price: 869, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2018/02/23.jpg", inStock: true },
-  { id: "3444924", name: "T Motor Velox V2306 V3.0 5\"Freestyle Fpv Racing Drone Motor 4-6S Green+White 1950 KV", category: "1701-2200kv-fpv-freestyle-mid-high-kv-drone-motors", description: "T Motor Velox V2306 V3.0 5\"Freestyle Fpv Racing Drone Motor 4-6S Green+White 1950 KV", price: 1839, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3444924/YnfxVutBorg1HDe2TnFw3cWUy8nLbydjCyRxZFmN.webp", inStock: true },
-  { id: "18983", name: "A2212 6T 2200KV Brushless Motor for Drone (Soldered Connector)", category: "1701-2200kv-fpv-freestyle-mid-high-kv-drone-motors", description: "A2212 6T 2200KV Brushless Motor for Drone (Soldered Connector)", price: 409, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2016/07/3.jpg", inStock: true },
-  { id: "3131390", name: "CAELUS FA2807 1750KV Brushless Motor (Orange)", category: "1701-2200kv-fpv-freestyle-mid-high-kv-drone-motors", description: "CAELUS FA2807 1750KV Brushless Motor (Orange)", price: 1779, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/11/R258324-1.jpg", inStock: true },
-  { id: "57744", name: "GT2205 2300KV Brushless DC Motor - Silver Cap (CCW Motor Rotation)", category: "2201-2800-kv-fpv-racing-drone-motors", description: "GT2205 2300KV Brushless DC Motor - Silver Cap (CCW Motor Rotation)", price: 1149, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2018/02/4.jpg", inStock: true },
-  { id: "57696", name: "GT2205 2300KV Brushless DC Motor – Black Cap (CW Motor Rotation)", category: "2201-2800-kv-fpv-racing-drone-motors", description: "GT2205 2300KV Brushless DC Motor – Black Cap (CW Motor Rotation)", price: 1149, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2018/02/26.jpg", inStock: true },
-  { id: "29062", name: "EMAX MT1806 Brushless DC Motor KV2280 (Original) - Black Cap (CW)", category: "2201-2800-kv-fpv-racing-drone-motors", description: "EMAX MT1806 Brushless DC Motor KV2280 (Original) - Black Cap (CW)", price: 1249, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2017/04/27.jpg", inStock: false },
-  { id: "3131384", name: "CAELUS FA1506 4300KV Brushless Motor", category: "2801-6000-kv-cinewhoop-cinematic-drone-motors", description: "CAELUS FA1506 4300KV Brushless Motor", price: 1469, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/11/R258315-1.jpg", inStock: true },
-  { id: "3131383", name: "CAELUS FA1408 3650KV Brushless Motor", category: "2801-6000-kv-cinewhoop-cinematic-drone-motors", description: "CAELUS FA1408 3650KV Brushless Motor", price: 1469, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/11/R258314-1.jpg", inStock: true },
-  { id: "3131381", name: "CAELUS FA1404 4300KV Brushless Motor", category: "2801-6000-kv-cinewhoop-cinematic-drone-motors", description: "CAELUS FA1404 4300KV Brushless Motor", price: 1409, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/11/R258312-1.jpg", inStock: true },
-  { id: "3131378", name: "CAELUS FA1106 6500KV Brushless Motor", category: "6001-9000-kv-micro-fpv-ducted-drone-motors", description: "CAELUS FA1106 6500KV Brushless Motor", price: 1319, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/12/R258309-1-2.jpg", inStock: false },
-  { id: "2667158", name: "Happy Model EX1202.5 KV8000  Brushless Motor (CCW)", category: "6001-9000-kv-micro-fpv-ducted-drone-motors", description: "Happy Model EX1202.5 KV8000  Brushless Motor (CCW)", price: 889, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/04/30-2.jpg", inStock: false },
-  { id: "2667157", name: "Happy Model EX1202.5 KV6400 Brushless Motor (CCW)", category: "6001-9000-kv-micro-fpv-ducted-drone-motors", description: "Happy Model EX1202.5 KV6400 Brushless Motor (CCW)", price: 889, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/04/3-20.jpg", inStock: false },
-  { id: "2667162", name: "Happy Model RS1002 20000KV Brushless Motor (CCW)", category: "10000-25000-kv-tiny-whoop-mini-fpv-motors", description: "Happy Model RS1002 20000KV Brushless Motor (CCW)", price: 759, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/04/1.png", inStock: false },
-  { id: "2667149", name: "Happy Model EX0802 19000KV Unibell Brushless Motor (CCW)", category: "10000-25000-kv-tiny-whoop-mini-fpv-motors", description: "Happy Model EX0802 19000KV Unibell Brushless Motor (CCW)", price: 749, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/04/32-5.jpg", inStock: false },
-  { id: "2587495", name: "GEPRC - SPEEDX2 1102 10000KV Motor", category: "10000-25000-kv-tiny-whoop-mini-fpv-motors", description: "GEPRC - SPEEDX2 1102 10000KV Motor", price: 1139, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/04/15.png", inStock: false },
-  { id: "45877", name: "615 Magnetic Micro Coreless Motor for Micro Quadcopters - 2xCW & 2xCCW", category: "brushed-coreless-drone-motors", description: "615 Magnetic Micro Coreless Motor for Micro Quadcopters - 2xCW & 2xCCW", price: 259, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2017/10/4pcs-Lot-Mini-Motor-CW-CCW-Brushed-Motor-for-Hubsan-X4-H502E-H502S-RC-Racing-Drone.jpg_640x640.jpg", inStock: true },
-  { id: "45861", name: "720 Magnetic Micro Coreless Motor for Micro Quadcopters - 2xCW & 2xCCW", category: "brushed-coreless-drone-motors", description: "720 Magnetic Micro Coreless Motor for Micro Quadcopters - 2xCW & 2xCCW", price: 419, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2017/10/45861-1.jpg", inStock: true },
-  { id: "22127", name: "720 Magnetic Micro Coreless Motor + 55 MM Propeller for Micro Quadcopters - (Set of 4Pcs)", category: "brushed-coreless-drone-motors", description: "720 Magnetic Micro Coreless Motor + 55 MM Propeller for Micro Quadcopters - (Set of 4Pcs)", price: 659, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2016/07/137-1.jpg", inStock: false },
-  { id: "3444707", name: "Radiomaster TX15 Radio Controller (ELRS / M2)", category: "drone-transmitter-receiver", description: "Radiomaster TX15 Radio Controller (ELRS / M2)", price: 24569, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3444707/qN3tQBQ1dp3ZOuZrAZ2jJSKk1CGCMH0CSsunjY5v.webp", inStock: true },
-  { id: "3444706", name: "Radiomaster TX15 Max Radio Controller (ELRS / M2)", category: "drone-transmitter-receiver", description: "Radiomaster TX15 Max Radio Controller (ELRS / M2)", price: 32549, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3444706/zyQShF5ek8suSM3BW6SS36StmXTdOoT6KnoLQpez.webp", inStock: true },
-  { id: "3444705", name: "Radiomaster T8L Radio Controller (M2)", category: "drone-transmitter-receiver", description: "Radiomaster T8L Radio Controller (M2)", price: 5979, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3444705/Vn4mFtF5bbmyhVUJBYhgkFWEMeKQ5u8SdGCvaA76.webp", inStock: true },
-  { id: "79623", name: "Flysky FS-GT2 Transmitter with FS-GR3E Receiver for Rc Car/Boat", category: "rc-car-bot-transmitters-receivers", description: "Flysky FS-GT2 Transmitter with FS-GR3E Receiver for Rc Car/Boat", price: 2499, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2018/06/9.jpg", inStock: true },
-  { id: "3005690", name: "Flysky FS-G11P 11-Channel 2.4GHz RC Transmitter with 3.5\" IPS Display", category: "rc-car-bot-transmitters-receivers", description: "Flysky FS-G11P 11-Channel 2.4GHz RC Transmitter with 3.5\" IPS Display", price: 15129, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/09/0.1-26.jpg", inStock: false },
-  { id: "2211409", name: "Radiomaster MT12 Surface Radio Controller - ELRS Version", category: "rc-car-bot-transmitters-receivers", description: "Radiomaster MT12 Surface Radio Controller - ELRS Version", price: 19069, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/08/batt.27.jpg", inStock: false },
-  { id: "3446869", name: "EDITHFPV IronLink Rx-D ELRS (Antenna Diversity)", category: "rc-receivers-for-drones-and-bots", description: "EDITHFPV IronLink Rx-D ELRS (Antenna Diversity)", price: 2600, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3446869/DqbdWH6kZ932i2kRCEIaAz7bddHfJWYb1tvE5kTn.webp", inStock: true },
-  { id: "3446544", name: "GEPRC ELRS 915M/2.4G Gemini Xrossband Receiver", category: "rc-receivers-for-drones-and-bots", description: "GEPRC ELRS 915M/2.4G Gemini Xrossband Receiver", price: 5879, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3446544/6d3EadfK1oJ5wMZ01bZXaKj9lcGBVFksGtbgDQZn.webp", inStock: false },
-  { id: "127296", name: "FlySky FS-IA10B Radio Receiver", category: "rc-receivers-for-drones-and-bots", description: "FlySky FS-IA10B Radio Receiver", price: 2019, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2018/10/10-1.jpg", inStock: true },
-  { id: "3446505", name: "Radiomaster Pocket Optional Color Cases - Charcoal", category: "transmitter-receivers-accessories", description: "Radiomaster Pocket Optional Color Cases - Charcoal", price: 1739, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3446505/z11ZV6BEL21p1NGK80kcWYodNd1kHJjW0ixV85oX.webp", inStock: true },
-  { id: "3351715", name: "WeAct Studio ELRS 2.4G 6CH PWM/CRSF Receiver for RC FPV Drones", category: "transmitter-receivers-accessories", description: "WeAct Studio ELRS 2.4G 6CH PWM/CRSF Receiver for RC FPV Drones", price: 1069, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3351715/eTuLWMEnDZPkkF9Z2wrBvLucqqxkHkEBW4qZXrNA.webp", inStock: false },
-  { id: "2878296", name: "Radiomaster - Pocket Replacement Antenna Assembly", category: "transmitter-receivers-accessories", description: "Radiomaster - Pocket Replacement Antenna Assembly", price: 889, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/07/542.jpg", inStock: true },
-  { id: "3446940", name: "Simplifly MK7  FPV Analog  Drone Frame", category: "drone-frames", description: "Simplifly MK7  FPV Analog  Drone Frame", price: 3569, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3446940/h1LxZEXtLif1308pqZYri07g3GUgBBidX9E45zSX.webp", inStock: false },
-  { id: "3446939", name: "Simplifly MK5  FPV Analog  Drone Frame", category: "drone-frames", description: "Simplifly MK5  FPV Analog  Drone Frame", price: 2549, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3446939/N7qfF0ofoLEUsgtGYFAj9Azc0LQhrxznXcpm3bVO.webp", inStock: false },
-  { id: "3446255", name: "Simplifly S550 Hexacopter Frame", category: "drone-frames", description: "Simplifly S550 Hexacopter Frame", price: 4229, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3446255/NmjG3R82NNhgHT87fXyedz0yo8XoLBGFhbnRXVlR.webp", inStock: true },
-  { id: "3446509", name: "SwiftWing PM03-14S Integrated Power Module & Power Distribution Board (3S–14S, 120A)", category: "drone-frame-parts", description: "SwiftWing PM03-14S Integrated Power Module & Power Distribution Board (3S–14S, 120A)", price: 5579, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3446509/qxHzR5ZIsrYEesOtrO9xZ5PnfmYSgMnw57OPhx1u.webp", inStock: true },
-  { id: "3406861", name: "SwiftWing PDB-14S – Power Distribution Board with 12V & 5V Buck", category: "drone-frame-parts", description: "SwiftWing PDB-14S – Power Distribution Board with 12V & 5V Buck", price: 3079, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3406861/YtGvP4yqXr3QVt15O5v2IsJ3koTRTx4u3Z5ngfCJ.webp", inStock: true },
-  { id: "58148", name: "F330 Plastic White Replacement Arm for DJI F330 Quadcopter", category: "drone-frame-parts", description: "F330 Plastic White Replacement Arm for DJI F330 Quadcopter", price: 138, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2018/02/robu-3-44.jpg", inStock: false },
-  { id: "3446482", name: "EDITHFPV Ironcore H7 Plus Flight Controller", category: "drone-flight-controllers", description: "EDITHFPV Ironcore H7 Plus Flight Controller", price: 6999, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3446482/07YsebergypVm7NMOaIPAovm5OaXHk4uwEApppOr.webp", inStock: true },
-  { id: "3446390", name: "Darkmatter H760 Flight Controller & ESC Stack", category: "drone-flight-controllers", description: "Darkmatter H760 Flight Controller & ESC Stack", price: 10499, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3446390/Gg5MEYOAKmbJiwZqE7IBAEysM6pJSpHOymq9TQlc.webp", inStock: true },
-  { id: "3444583", name: "CUAV Pixhawk V6X V2 Flight Controller", category: "drone-flight-controllers", description: "CUAV Pixhawk V6X V2 Flight Controller", price: 44119, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3444583/SmdduCbP2DBG9i6D62d8wOQjboJkv1I7dLw6gALr.webp", inStock: false },
-  { id: "3446510", name: "SwiftWing HVPM-01A High Voltage Analog Power Module (2S–14S, 60V) for ArduPilot & PX4", category: "flight-controller-accessories-flight-controller-accessories", description: "SwiftWing HVPM-01A High Voltage Analog Power Module (2S–14S, 60V) for ArduPilot & PX4", price: 3488, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3446510/W2He4Yyn2pmFQJrPGmoAMkpWsZLdFGj064bLNLxw.webp", inStock: true },
-  { id: "118812", name: "Damping Plate Shock Absorber for CC3D Flip32 Naze32 Mini APM Flight Controller", category: "flight-controller-accessories-flight-controller-accessories", description: "Damping Plate Shock Absorber for CC3D Flip32 Naze32 Mini APM Flight Controller", price: 209, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2018/09/robu-3.jpg", inStock: false },
-  { id: "85289", name: "M3 Anti Vibration Rubber Damper Balls For FPV F4, F7 Flight Controller-4pcs.", category: "flight-controller-accessories-flight-controller-accessories", description: "M3 Anti Vibration Rubber Damper Balls For FPV F4, F7 Flight Controller-4pcs.", price: 68, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2018/07/M3-Anti-Vibration-Rubber-Damper-BallsRobu-5.jpg", inStock: false },
-  { id: "3044179", name: "Pro-Range Propellers -4022F Propellers  for DJI Flip Drone -Aquamarine (2CW + 2CCW)", category: "3-inch-to-7-inch", description: "Pro-Range Propellers -4022F Propellers  for DJI Flip Drone -Aquamarine (2CW + 2CCW)", price: 339, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3044179/ZOOgBZHRTjxYWepbxJ5fDPUtvPsnE1VmDm40skWC.webp", inStock: true },
-  { id: "3044180", name: "Pro-Range Propellers -4022F Propellers  for DJI Flip Drone -Clear Black (2CW + 2CCW)", category: "3-inch-to-7-inch", description: "Pro-Range Propellers -4022F Propellers  for DJI Flip Drone -Clear Black (2CW + 2CCW)", price: 339, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3044180/ECyp11nGmgFGLxFaf9DfMpsrZYXWhSA51uuZR6G1.webp", inStock: true },
-  { id: "3044181", name: "Pro-Range Propellers -4022F Propellers  for DJI Flip Drone -Pink (2CW + 2CCW)", category: "3-inch-to-7-inch", description: "Pro-Range Propellers -4022F Propellers  for DJI Flip Drone -Pink (2CW + 2CCW)", price: 339, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3044181/SjBgENRjWDcq3qNUZW33ZNEAmMeFRecZnpQOn8vj.webp", inStock: true },
-  { id: "2404955", name: "Pro-Range 9X6R VORTEX Electric Glass Fiber Nylon Reverse Rotation", category: "8-inch-to-10-inch", description: "Pro-Range 9X6R VORTEX Electric Glass Fiber Nylon Reverse Rotation", price: 158, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/12/62-1.jpg", inStock: false },
-  { id: "2404954", name: "Pro-Range 9X6E VORTEX Electric Glass Fiber Nylon", category: "8-inch-to-10-inch", description: "Pro-Range 9X6E VORTEX Electric Glass Fiber Nylon", price: 158, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/12/61-1.jpg", inStock: false },
-  { id: "30425", name: "Pro-Range Propellers 1050(10X5.0) ABS Green 1CW+1CCW-1pair", category: "8-inch-to-10-inch", description: "Pro-Range Propellers 1050(10X5.0) ABS Green 1CW+1CCW-1pair", price: 100, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/05/30425.jpg", inStock: false },
-  { id: "3373071", name: "Hobbywing X8-G2 3011S Propellers with Hub – CW", category: "11-inch-and-above", description: "Hobbywing X8-G2 3011S Propellers with Hub – CW", price: 2769, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3373071/HkfSnYez7d3GGzYqMtX3K38BM8WGFCtgSRjJ8eNX.webp", inStock: false },
-  { id: "3373070", name: "Hobbywing X8-G2 3011S Propellers with Hub – CCW", category: "11-inch-and-above", description: "Hobbywing X8-G2 3011S Propellers with Hub – CCW", price: 2769, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3373070/PXNEUU7QtX2sYrvtK09voZ4AilhGQ1UWqX5qCsoR.webp", inStock: false },
-  { id: "2404934", name: "Pro-Range 12X8R VORTEX Electric Glass Fiber Nylon Reverse Rotation", category: "11-inch-and-above", description: "Pro-Range 12X8R VORTEX Electric Glass Fiber Nylon Reverse Rotation", price: 299, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/12/64.jpg", inStock: false },
-  { id: "58205", name: "M5 Set of 2 Propeller Nut Cap CW CCW For Brushless DC Motor", category: "propeller-adapter", description: "M5 Set of 2 Propeller Nut Cap CW CCW For Brushless DC Motor", price: 93, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/06/58205.jpg", inStock: false },
-  { id: "45946", name: "M5 CW CCW Propeller Fixed Adapter Nut Cap For Brushless DC Motor", category: "propeller-adapter", description: "M5 CW CCW Propeller Fixed Adapter Nut Cap For Brushless DC Motor", price: 81, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2017/10/678_1.jpg", inStock: false },
-  { id: "45945", name: "M6 Propeller Prop Nut Cap CW CCW for 2212 920KV Brushless DC Motor", category: "propeller-adapter", description: "M6 Propeller Prop Nut Cap CW CCW for 2212 920KV Brushless DC Motor", price: 79, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/06/45945.jpg", inStock: false },
-  { id: "3447575", name: "T-motor G32*11 Propeller -2PCS/PAIR", category: "carbon-fiber-propeller", description: "T-motor G32*11 Propeller -2PCS/PAIR", price: 49699, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3447575/2Dn5UtPyQGNz8uni8iO8wsLVEqOLJKCiPzE4DTYA.webp", inStock: true },
-  { id: "3373063", name: "Hobbywing X6 SE 2270 Propellers with Adapter – CCW", category: "carbon-fiber-propeller", description: "Hobbywing X6 SE 2270 Propellers with Adapter – CCW", price: 1729, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3373063/6XPb6KV9Ers38LDOg0k5BqZNzOmjRxsBRMNpB8BR.webp", inStock: false },
-  { id: "3373065", name: "Hobbywing X6 SE 2270 Propellers with Adapter – CW", category: "carbon-fiber-propeller", description: "Hobbywing X6 SE 2270 Propellers with Adapter – CW", price: 1729, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3373065/fcX7aqGaujLGTg2M7AtmIejFukvykZ94Y47ln1kl.webp", inStock: false },
-  { id: "3445730", name: "Foxeer Dalprop Cyclone T7057  Crystal Black Propellers (2CW + 2CCW)", category: "triblade", description: "Foxeer Dalprop Cyclone T7057  Crystal Black Propellers (2CW + 2CCW)", price: 167, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3445730/uSs4AEjZ2jrXrK4kpuNyX4qV2IlP6Dpor8gOTxmo.webp", inStock: false },
-  { id: "3044178", name: "Pro-Range Propellers -2828 Drone Soccer PC 3 Blade - Red(2CW + 2CCW)", category: "triblade", description: "Pro-Range Propellers -2828 Drone Soccer PC 3 Blade - Red(2CW + 2CCW)", price: 299, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3044178/Tp6MglBWnfvaW0eVzc5mgCI0bsUd8UDMMuKqkLPu.webp", inStock: true },
-  { id: "3044182", name: "Pro-Range Propellers -40mm 1608 PC 3 Blade 1.2mm - Clear Blue", category: "triblade", description: "Pro-Range Propellers -40mm 1608 PC 3 Blade 1.2mm - Clear Blue", price: 799, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3044182/kEkjhA4GDs3GgeH4vabF0kRtGWjb9qGoRZSJa4G1.webp", inStock: true },
-  { id: "22123", name: "55 MM Propeller for Micro Quadcopters", category: "55mm-and-65mm-propeller", description: "55 MM Propeller for Micro Quadcopters", price: 40, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2016/07/22133.jpg", inStock: false },
-  { id: "45963", name: "65MM (2.5inch) CW CCW Blade Propeller for 7X20MM 8.5X20MM Coreless Motor", category: "55mm-and-65mm-propeller", description: "65MM (2.5inch) CW CCW Blade Propeller for 7X20MM 8.5X20MM Coreless Motor", price: 154, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/05/45963.jpg", inStock: false },
-  { id: "45929", name: "55mm (2.2inch) Blade Propeller Propeller for 6x15mm, 7x20mm 8.5x20mm Coreless Motor DIY Micro Quadcopter", category: "55mm-and-65mm-propeller", description: "55mm (2.2inch) Blade Propeller Propeller for 6x15mm, 7x20mm 8.5x20mm Coreless Motor DIY Micro Quadcopter", price: 77, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/05/45929.jpg", inStock: false },
-  { id: "3044183", name: "Pro-Range Propellers -65mm PC 1.4mm - Clear Blue", category: "orange-hd-drone-propellers", description: "Pro-Range Propellers -65mm PC 1.4mm - Clear Blue", price: 479, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3044183/rPgi2A1M6b3fD8OXddCtCfJKFY4yYVcgFHYPtOia.webp", inStock: false },
-  { id: "3044174", name: "Pro-Range Propellers -2610 PC 2 Blade 1.4mm - Clear Blue", category: "orange-hd-drone-propellers", description: "Pro-Range Propellers -2610 PC 2 Blade 1.4mm - Clear Blue", price: 799, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3044174/GiXEskGccRNFxJgKRqczJwSlWqdeAODuCEg0OLsR.webp", inStock: true },
-  { id: "2546496", name: "Pro-Range Propellers  40mm 1613 PC 4 Blade 1.5mm - Aquamarine", category: "orange-hd-drone-propellers", description: "Pro-Range Propellers  40mm 1613 PC 4 Blade 1.5mm - Aquamarine", price: 209, image: "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/02/2-6.jpg", inStock: true },
+  {
+    "id": "robu-1794182",
+    "name": "170W High Power HBridge Motor Driver Module NMOS Brake Duty Cycle for DC 5-30V Motor 4 External NMOS Tubes Two PWM inputs",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "170W High Power HBridge Motor Driver Module NMOS Brake Duty Cycle for DC 5-30V Motor 4 External NMOS Tubes Two PWM inputs (SKU: 1794182) | Categories: (ESC) Dro",
+    "price": 1449,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2023/11/30-1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-797538",
+    "name": "20A Bidirectional Digital ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "20A Bidirectional Digital ESC (SKU: 797538) | Categories: (ESC) Drone Speed Controller",
+    "price": 1079,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2020/08/20A-Bidirectional-Digital-ESC-3.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1794071",
+    "name": "2CH 4 Wire LED Digital PWM Motor Speed Controller Fan Temperature Controller Buzzer Alarm DC 12V 24V 48V with 50CM Cable",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "2CH 4 Wire LED Digital PWM Motor Speed Controller Fan Temperature Controller Buzzer Alarm DC 12V 24V 48V with 50CM Cable (SKU: 1794071) | Categories: (ESC) Dron",
+    "price": 1059,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2023/11/28-1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1068756",
+    "name": "30 A Brushed ESC No Brake",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "30 A Brushed ESC No Brake (SKU: 1068756) | Categories: (ESC) Drone Speed Controller",
+    "price": 889,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/12/10-5.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1119168",
+    "name": "30 A Brushed ESC with Brake",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "30 A Brushed ESC with Brake (SKU: 1119168) | Categories: (ESC) Drone Speed Controller",
+    "price": 579,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/12/39-1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1119166",
+    "name": "30A 1-6s Electronic Switch PWM 3.7-27V Input",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "30A 1-6s Electronic Switch PWM 3.7-27V Input (SKU: 1119166) | Categories: (ESC) Drone Speed Controller",
+    "price": 589,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/12/19-3.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1119167",
+    "name": "30A Blheli ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "30A Blheli ESC (SKU: 1119167) | Categories: (ESC) Drone Speed Controller",
+    "price": 709,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/12/7-7.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1371786",
+    "name": "35A 2-5S BLHELI S 4 in 1 ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "35A 2-5S BLHELI S 4 in 1 ESC (SKU: 1371786) | Categories: (ESC) Drone Speed Controller",
+    "price": 4889,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2022/10/32-1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-674156",
+    "name": "35A V2.1 2-5S 4-in-1 Brushless ESC for RC Drone FPV Racing",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "35A V2.1 2-5S 4-in-1 Brushless ESC for RC Drone FPV Racing (SKU: 674156) | Categories: (ESC) Drone Speed Controller",
+    "price": 2889,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2020/01/t1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1395358",
+    "name": "40A 2-6S ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "40A 2-6S ESC (SKU: 1395358) | Categories: (ESC) Drone Speed Controller",
+    "price": 1409,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2023/02/8.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1395359",
+    "name": "40A 2-6S ESC 3.5mm Banana connector",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "40A 2-6S ESC 3.5mm Banana connector (SKU: 1395359) | Categories: (ESC) Drone Speed Controller",
+    "price": 1189,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2023/02/SKU-1395359.png",
+    "inStock": true
+  },
+  {
+    "id": "robu-130226",
+    "name": "5V-12V DC Brushless Driver Board Controller For Hard Drive Motor 3/4 Wire",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "5V-12V DC Brushless Driver Board Controller For Hard Drive Motor 3/4 Wire (SKU: 130226) | Categories: (ESC) Drone Speed Controller",
+    "price": 1189,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2018/11/26.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-45860",
+    "name": "8 in1 Throttle Calibration Hub for RC Multirotor ESC Speed Controller",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "8 in1 Throttle Calibration Hub for RC Multirotor ESC Speed Controller (SKU: 45860) | Categories: (ESC) Drone Speed Controller",
+    "price": 434,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2017/10/31.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2231319",
+    "name": "Axisflying Argus ECO 55A+F405 STACK",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Axisflying Argus ECO 55A+F405 STACK (SKU: R160185) | Categories: (ESC) Drone Speed Controller",
+    "price": 15579,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/08/1020.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2231321",
+    "name": "Axisflying Argus F7 AIO F722 40A with Aluminum shell for Cinewhoops",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Axisflying Argus F7 AIO F722 40A with Aluminum shell for Cinewhoops (SKU: R160174) | Categories: (ESC) Drone Speed Controller",
+    "price": 7009,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/10/20-10.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2231323",
+    "name": "Axisflying Argus Mini F7 STACK 40A ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Axisflying Argus Mini F7 STACK 40A ESC (SKU: R160184) | Categories: (ESC) Drone Speed Controller",
+    "price": 9419,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/10/40-3.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2231330",
+    "name": "Axisflying Argus PRO ESC 65A 3-6S 32Bit",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Axisflying Argus PRO ESC 65A 3-6S 32Bit (SKU: R160187) | Categories: (ESC) Drone Speed Controller",
+    "price": 15559,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/10/19-6.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1345164",
+    "name": "Bidirectional 20A 2-4s UBEC 2A 5V",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Bidirectional 20A 2-4s UBEC 2A 5V (SKU: 1345164) | Categories: (ESC) Drone Speed Controller",
+    "price": 1069,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2022/10/bnkf-mfmkm.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1345165",
+    "name": "Bidirectional 30A 2-4s UBEC 2A 5V",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Bidirectional 30A 2-4s UBEC 2A 5V (SKU: 1345165) | Categories: (ESC) Drone Speed Controller",
+    "price": 1129,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2022/10/21.png",
+    "inStock": true
+  },
+  {
+    "id": "robu-1345166",
+    "name": "Bidirectional 50A 2-6s UBEC 5A 5V",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Bidirectional 50A 2-6s UBEC 5A 5V (SKU: 1345166) | Categories: (ESC) Drone Speed Controller",
+    "price": 1789,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2022/10/30-2.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1272170",
+    "name": "BLHELI 4 IN 1 15A 2-4S ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "BLHELI 4 IN 1 15A 2-4S ESC (SKU: 1272170) | Categories: (ESC) Drone Speed Controller",
+    "price": 2209,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2022/06/BLHELI-4-IN-1-15A-2-4S-ESC.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1187881",
+    "name": "BLHeli-S20A-D-A",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "BLHeli-S20A-D-A (SKU: 1187881) | Categories: (ESC) Drone Speed Controller",
+    "price": 1499,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2022/04/31.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2310893",
+    "name": "BLITZ E55 4-IN-1 ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "BLITZ E55 4-IN-1 ESC (SKU: R182801) | Categories: (ESC) Drone Speed Controller",
+    "price": 11939,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/11/18-5.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2310897",
+    "name": "BLITZ E55S 4-IN-1 ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "BLITZ E55S 4-IN-1 ESC (SKU: R182803) | Categories: (ESC) Drone Speed Controller",
+    "price": 5909,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/11/11-17.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2310901",
+    "name": "BLITZ E80 4-IN-1 Pro With CNC 35x35",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "BLITZ E80 4-IN-1 Pro With CNC 35x35 (SKU: R182811) | Categories: (ESC) Drone Speed Controller",
+    "price": 31599,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/12/3-29.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2310923",
+    "name": "BLITZ Mini E55 4-IN-1 ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "BLITZ Mini E55 4-IN-1 ESC (SKU: R182799) | Categories: (ESC) Drone Speed Controller",
+    "price": 7429,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/11/38-2.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2310926",
+    "name": "BLITZ Mini E55S 4-IN-1 ESC V1.1",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "BLITZ Mini E55S 4-IN-1 ESC V1.1 (SKU: R182805) | Categories: (ESC) Drone Speed Controller",
+    "price": 5289,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/11/31-3.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-674170",
+    "name": "Bluesky Mini 5V 3A FPV Gimbal PTZ UBEC for RC Air Models",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Bluesky Mini 5V 3A FPV Gimbal PTZ UBEC for RC Air Models (SKU: 674170) | Categories: (ESC) Drone Speed Controller",
+    "price": 374,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2020/01/Bluesky-Mini-5V-3A-FPV-Gimbal-PTZ-UBEC-for-RC-Air-Models-3.png",
+    "inStock": true
+  },
+  {
+    "id": "robu-3174437",
+    "name": "BotDrive 8-bit 4-in-1 ESC 50 Amps",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "BotDrive 8-bit 4-in-1 ESC 50 Amps (SKU: R259017) | Categories: (ESC) Drone Speed Controller",
+    "price": 4949,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/12/0.2-12.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-3174438",
+    "name": "BotDrive AM32 4-in-1 ESC 55 Amps",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "BotDrive AM32 4-in-1 ESC 55 Amps (SKU: R259018) | Categories: (ESC) Drone Speed Controller",
+    "price": 5749,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/12/0.1-7.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1289668",
+    "name": "Brushless 40A 2-4S ESC for Drone",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Brushless 40A 2-4S ESC for Drone (SKU: 1289668) | Categories: (ESC) Drone Speed Controller",
+    "price": 1469,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2022/06/11.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-3012606",
+    "name": "Crystal Ball UBEC V1",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Crystal Ball UBEC V1 (SKU: R238435) | Categories: (ESC) Drone Speed Controller",
+    "price": 5548,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/09/32-2.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1345170",
+    "name": "Cyclone 20A BLHeil_S 20A ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Cyclone 20A BLHeil_S 20A ESC (SKU: 1345170) | Categories: (ESC) Drone Speed Controller",
+    "price": 999,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2022/10/33.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-3035744",
+    "name": "Cyclone 20A BLHeil_S ESC (2-6S)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Cyclone 20A BLHeil_S ESC (2-6S) (SKU: R257292) | Categories: (ESC) Drone Speed Controller",
+    "price": 1199,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/10/31.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1874989",
+    "name": "Cyclone 35A 2-5S Blheli_S DSHOT600 OPTO Brushless ESC for RC Drone",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Cyclone 35A 2-5S Blheli_S DSHOT600 OPTO Brushless ESC for RC Drone (SKU: 1874989) | Categories: (ESC) Drone Speed Controller",
+    "price": 1609,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/01/8-9.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-674171",
+    "name": "Cyclone 35A 2-6S Blheli_S DSHOT600 OPTO Brushless ESC for RC Drone FPV Racing",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Cyclone 35A 2-6S Blheli_S DSHOT600 OPTO Brushless ESC for RC Drone FPV Racing (SKU: 674171) | Categories: (ESC) Drone Speed Controller",
+    "price": 1319,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2020/01/7-8.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1345171",
+    "name": "Cyclone 45A BLHeil_S ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Cyclone 45A BLHeil_S ESC (SKU: 1345171) | Categories: (ESC) Drone Speed Controller",
+    "price": 1799,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2022/10/22.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2147676",
+    "name": "Darkmatter VISHNU 50 MK-III 4 in 1 50A 8Bit BLHeli_s ESC - Made In India",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Darkmatter VISHNU 50 MK-III 4 in 1 50A 8Bit BLHeli_s ESC - Made In India (SKU: R149359) | Categories: (ESC) Drone Speed Controller",
+    "price": 5639,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/07/13-4.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1794106",
+    "name": "DC12V PWM DC Fan Speed Controller Variable Speed Temperature Speed Controller with Temperature Probe High Temperature Alarm",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "DC12V PWM DC Fan Speed Controller Variable Speed Temperature Speed Controller with Temperature Probe High Temperature Alarm (SKU: 1794106) | Categories: (ESC) D",
+    "price": 444,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2023/11/16-2.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1611997",
+    "name": "Drone 20A 2-4S Mini BLHeli-S OPTO ESC for FPV Race RC Helicopter",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Drone 20A 2-4S Mini BLHeli-S OPTO ESC for FPV Race RC Helicopter (SKU: 1611997) | Categories: (ESC) Drone Speed Controller",
+    "price": 1099,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2023/05/15-2.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2200396",
+    "name": "DYS -  65A AM32 4-in-1 ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "DYS -  65A AM32 4-in-1 ESC (SKU: R153906) | Categories: (ESC) Drone Speed Controller",
+    "price": 6015,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/08/PIC_0350.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2200397",
+    "name": "DYS - DYS FC722 Flight Controller 30x30 / AM32 65A 4-in-1 2-8S Brushless ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "DYS - DYS FC722 Flight Controller 30x30 / AM32 65A 4-in-1 2-8S Brushless ESC (SKU: R153904) | Categories: (ESC) Drone Speed Controller, DYS Servo Motors",
+    "price": 6529,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/09/12-9.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2240110",
+    "name": "DYS - Quanum 20A Multi-copter Brushless Speed Controller (Original) Without BEC connector",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "DYS - Quanum 20A Multi-copter Brushless Speed Controller (Original) Without BEC connector (SKU: R163923) | Categories: (ESC) Drone Speed Controller",
+    "price": 1079,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/09/39-2.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-988114",
+    "name": "DYS 20A Brushless ESC for FPV Drone (Original)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "DYS 20A Brushless ESC for FPV Drone (Original) (SKU: 988114) | Categories: (ESC) Drone Speed Controller",
+    "price": 1141,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/07/29.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-988115",
+    "name": "DYS 20A Multi-copter Brushless Speed Controller",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "DYS 20A Multi-copter Brushless Speed Controller (SKU: 988115) | Categories: (ESC) Drone Speed Controller",
+    "price": 1029,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/07/5-1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-988116",
+    "name": "DYS 30A Brushless ESC for FPV Drone",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "DYS 30A Brushless ESC for FPV Drone (SKU: 988116) | Categories: (ESC) Drone Speed Controller",
+    "price": 2069,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/07/988116-3.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-18270",
+    "name": "DYS 30Amp Mini Opto BLHeli Multi-Rotor Electronic Speed Controller (BLHeli Firmware) SN30A (Original)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "DYS 30Amp Mini Opto BLHeli Multi-Rotor Electronic Speed Controller (BLHeli Firmware) SN30A (Original) (SKU: 18270) | Categories: (ESC) Drone Speed Controller",
+    "price": 1934,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2016/06/1-1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-867294",
+    "name": "DYS 45A Brushless Speed Controller ARIA 4-in-1 ESC (Original)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "DYS 45A Brushless Speed Controller ARIA 4-in-1 ESC (Original) (SKU: 867294) | Categories: (ESC) Drone Speed Controller",
+    "price": 5819,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/02/1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-867295",
+    "name": "DYS 60A Brushless Speed Controller ARIA 4-in-1 ESC (Original)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "DYS 60A Brushless Speed Controller ARIA 4-in-1 ESC (Original) (SKU: 867295) | Categories: (ESC) Drone Speed Controller",
+    "price": 7049,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/02/22.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-867292",
+    "name": "DYS Quanum 30A Multi-Copter Brushless Speed Controller Programmable with 5V/3A (Original)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "DYS Quanum 30A Multi-Copter Brushless Speed Controller Programmable with 5V/3A (Original) (SKU: 867292) | Categories: (ESC) Drone Speed Controller",
+    "price": 1459,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/02/4.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-867293",
+    "name": "DYS Quanum 40A Multi-Copter Brushless Speed Controller Programmable ESC with 5V/3A (Original)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "DYS Quanum 40A Multi-Copter Brushless Speed Controller Programmable ESC with 5V/3A (Original) (SKU: 867293) | Categories: (ESC) Drone Speed Controller",
+    "price": 2269,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/02/9.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-6636",
+    "name": "DYS SimonK 30A Brushless Speed Controller ESC For Drone (Quadcopter)- (Original)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "DYS SimonK 30A Brushless Speed Controller ESC For Drone (Quadcopter)- (Original) (SKU: 6636) | Categories: (ESC) Drone Speed Controller",
+    "price": 1180,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2015/12/20.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-867288",
+    "name": "DYS XSD12A ESC Solder Version (Original)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "DYS XSD12A ESC Solder Version (Original) (SKU: 867288) | Categories: (ESC) Drone Speed Controller",
+    "price": 988,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/02/4-1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-867289",
+    "name": "DYS XSD20A ESC Solder Version (Original)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "DYS XSD20A ESC Solder Version (Original) (SKU: 867289) | Categories: (ESC) Drone Speed Controller",
+    "price": 1499,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/02/37-1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-3410974",
+    "name": "EDITHFPV Bluejet Thunder 50A Drone ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "EDITHFPV Bluejet Thunder 50A Drone ESC (SKU: R263640) | Categories: (ESC) Drone Speed Controller",
+    "price": 2569,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/product/3410974/Oj6sRE0JwJe87eJPlG6cKKIGZUEscg6OVqN0rXbK.webp",
+    "inStock": true
+  },
+  {
+    "id": "robu-29165",
+    "name": "EMAX 4x30A 2-4S 4in1 ESC for Multirotor (Original)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "EMAX 4x30A 2-4S 4in1 ESC for Multirotor (Original) (SKU: 29165) | Categories: (ESC) Drone Speed Controller",
+    "price": 3904,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2017/04/z.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-29136",
+    "name": "Emax BLHeli Series 12A ESC with Oneshot (Original)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Emax BLHeli Series 12A ESC with Oneshot (Original) (SKU: 29136) | Categories: (ESC) Drone Speed Controller",
+    "price": 1179,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2017/04/2-4.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-29141",
+    "name": "Emax BLHeli Series 30A ESC with Oneshot (Original)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Emax BLHeli Series 30A ESC with Oneshot (Original) (SKU: 29141) | Categories: (ESC) Drone Speed Controller",
+    "price": 2329,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2017/04/3-5.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1325278",
+    "name": "EMAX BLHeli-20A ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "EMAX BLHeli-20A ESC (SKU: 1325278) | Categories: (ESC) Drone Speed Controller",
+    "price": 999,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2022/08/29.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-29129",
+    "name": "Emax Bullet Series 35A ESC (BLHELI_S) with Oneshot (Original)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Emax Bullet Series 35A ESC (BLHELI_S) with Oneshot (Original) (SKU: 29129) | Categories: (ESC) Drone Speed Controller",
+    "price": 2209,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2017/04/17.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1114475",
+    "name": "EMAX D-SHOT Bullet Series 12A 2-4S BLHELI_S ESC 2.4g Support Onshot42 Multishot",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "EMAX D-SHOT Bullet Series 12A 2-4S BLHELI_S ESC 2.4g Support Onshot42 Multishot (SKU: 1114475) | Categories: (ESC) Drone Speed Controller",
+    "price": 1519,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/10/img_6293.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-812599",
+    "name": "EMAX D-SHOT Bullet Series 15A 2-4S BLHELI_S ESC 3.5g Support Onshot42 Multishot",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "EMAX D-SHOT Bullet Series 15A 2-4S BLHELI_S ESC 3.5g Support Onshot42 Multishot (SKU: 812599) | Categories: (ESC) Drone Speed Controller",
+    "price": 1079,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2020/10/10-1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2549479",
+    "name": "EMAX D-SHOT Bullet Series 20A 2-4S BLHELI_S ESC 3.5g Support Onshot42 Multishot",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "EMAX D-SHOT Bullet Series 20A 2-4S BLHELI_S ESC 3.5g Support Onshot42 Multishot (SKU: R207656) | Categories: (ESC) Drone Speed Controller",
+    "price": 1339,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/03/35-3.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1114476",
+    "name": "EMAX D-SHOT Bullet Series 30A 2-4S BLHELI_S ESC 3.9g Support Onshot42 Multishot",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "EMAX D-SHOT Bullet Series 30A 2-4S BLHELI_S ESC 3.9g Support Onshot42 Multishot (SKU: 1114476) | Categories: (ESC) Drone Speed Controller",
+    "price": 1989,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/02/34.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-596591",
+    "name": "EMAX Formula Series 45A ESC support BLHELI_32 ESC Dshot1200",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "EMAX Formula Series 45A ESC support BLHELI_32 ESC Dshot1200 (SKU: 596591) | Categories: (ESC) Drone Speed Controller",
+    "price": 3609,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2019/10/23.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-29164",
+    "name": "Emax Lightning 30A Brushless ESC (Original)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Emax Lightning 30A Brushless ESC (Original) (SKU: 29164) | Categories: (ESC) Drone Speed Controller",
+    "price": 1979,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2017/04/14.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-812606",
+    "name": "EMAX Nano Series ESC 12A V2-active braking 3S-4S",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "EMAX Nano Series ESC 12A V2-active braking 3S-4S (SKU: 812606) | Categories: (ESC) Drone Speed Controller",
+    "price": 999,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2020/10/26.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-29149",
+    "name": "Emax Simon K Series Multirotor 60A Brushless ESC (Original)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Emax Simon K Series Multirotor 60A Brushless ESC (Original) (SKU: 29149) | Categories: (ESC) Drone Speed Controller",
+    "price": 2144,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2017/04/emax-simonk-60a-esc.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2549481",
+    "name": "EMAX Simon Series 20A For Muti-Copter",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "EMAX Simon Series 20A For Muti-Copter (SKU: R207657) | Categories: (ESC) Drone Speed Controller",
+    "price": 1109,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/02/1-42.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-29158",
+    "name": "Emax SimonK Series Multirotor 12A Brushless ESC (Original)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Emax SimonK Series Multirotor 12A Brushless ESC (Original) (SKU: 29158) | Categories: (ESC) Drone Speed Controller",
+    "price": 729,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2017/04/robu-1-17.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-29157",
+    "name": "Emax SimonK Series Multirotor 30A Brushless ESC (Original)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Emax SimonK Series Multirotor 30A Brushless ESC (Original) (SKU: 29157) | Categories: (ESC) Drone Speed Controller",
+    "price": 2139,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2017/04/16.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-57678",
+    "name": "Favorite LittleBee 30A-S OPTO Electronic Speed Controller",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Favorite LittleBee 30A-S OPTO Electronic Speed Controller (SKU: 57678) | Categories: (ESC) Drone Speed Controller",
+    "price": 1059,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2018/01/18.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-57493",
+    "name": "Favorite LittleBee 30A-S OPTO Electronic Speed Controller (Original)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Favorite LittleBee 30A-S OPTO Electronic Speed Controller (Original) (SKU: 57493) | Categories: (ESC) Drone Speed Controller",
+    "price": 1660,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2018/01/35-1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2159381",
+    "name": "Flameback Tech ESC 45A (Pack of 1)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Flameback Tech ESC 45A (Pack of 1) (SKU: R150173) | Categories: (ESC) Drone Speed Controller",
+    "price": 4349,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/07/41-1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2159383",
+    "name": "Flameback Tech ESC 45A 6S ESC (Pack of 2)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Flameback Tech ESC 45A 6S ESC (Pack of 2) (SKU: R150174) | Categories: (ESC) Drone Speed Controller",
+    "price": 12489,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/07/23-3.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2159384",
+    "name": "Flameback Tech ESC 45A 6S ESC (Pack of 4)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Flameback Tech ESC 45A 6S ESC (Pack of 4) (SKU: R150175) | Categories: (ESC) Drone Speed Controller",
+    "price": 18799,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/07/2-6.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2043943",
+    "name": "Flywoo (1MB FLASH) GOKU HD 745 EVO 40A AIO BL_32 DJI PLUS & PLAY MPU6000",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Flywoo (1MB FLASH) GOKU HD 745 EVO 40A AIO BL_32 DJI PLUS & PLAY MPU6000 (SKU: R113324) | Categories: (ESC) Drone Speed Controller",
+    "price": 9959,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/06/26-4.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2043998",
+    "name": "Flywoo GN405 AIO BL_S 20A ICM I42688",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Flywoo GN405 AIO BL_S 20A ICM I42688 (SKU: R113330) | Categories: (ESC) Drone Speed Controller",
+    "price": 9026,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/05/14-8.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2044000",
+    "name": "Flywoo GOKU 40A 2-6S 8bi 4IN1 ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Flywoo GOKU 40A 2-6S 8bi 4IN1 ESC (SKU: R113334) | Categories: (ESC) Drone Speed Controller",
+    "price": 5101,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/05/25-5.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2044002",
+    "name": "Flywoo GOKU 506S 50A 3-6S BL_S 4IN1 ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Flywoo GOKU 506S 50A 3-6S BL_S 4IN1 ESC (SKU: R113336) | Categories: (ESC) Drone Speed Controller",
+    "price": 5459,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/06/13-7.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2044003",
+    "name": "Flywoo GOKU BS13A ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Flywoo GOKU BS13A ESC (SKU: R113307) | Categories: (ESC) Drone Speed Controller",
+    "price": 3648,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/05/47-3.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2044004",
+    "name": "Flywoo GOKU BS35A ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Flywoo GOKU BS35A ESC (SKU: R113310) | Categories: (ESC) Drone Speed Controller",
+    "price": 5099,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/05/Flywoo-GOKU-BS35A-ESC-2.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2199618",
+    "name": "FLYWOO GOKU F405 HD 1-2S 12A  AIO ELRS (ICM42688)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "FLYWOO GOKU F405 HD 1-2S 12A  AIO ELRS (ICM42688) (SKU: R153594) | Categories: (ESC) Drone Speed Controller",
+    "price": 8359,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/10/28-5.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2199620",
+    "name": "FLYWOO GOKU F405 HD 1-2S 12A  AIO NO RX V2 (ICM42688)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "FLYWOO GOKU F405 HD 1-2S 12A  AIO NO RX V2 (ICM42688) (SKU: R153593) | Categories: (ESC) Drone Speed Controller",
+    "price": 7229,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/10/16-9.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2044009",
+    "name": "Flywoo GOKU F405 Nano FC 16*16 icm42688",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Flywoo GOKU F405 Nano FC 16*16 icm42688 (SKU: R113312) | Categories: (ESC) Drone Speed Controller",
+    "price": 4689,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/05/46-3.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2044011",
+    "name": "Flywoo GOKU F7 MINI V2 45A BLS 20X20 Stack",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Flywoo GOKU F7 MINI V2 45A BLS 20X20 Stack (SKU: R113338) | Categories: (ESC) Drone Speed Controller",
+    "price": 7573,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/05/Flywoo-GOKU-F7-MINI-V2-40A-BLS-20X20-Stack-1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2044015",
+    "name": "Flywoo GOKU GN 405S 40A AIO (MPU6000 ) 25.5 X 25.5",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Flywoo GOKU GN 405S 40A AIO (MPU6000 ) 25.5 X 25.5 (SKU: R113332) | Categories: (ESC) Drone Speed Controller",
+    "price": 9608,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/05/Flywoo-GOKU-GN-405S-40A-AIO-MPU6000-25.5-X-25-2.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2044016",
+    "name": "Flywoo GOKU GN722 EVO HD BLHELI_S 40APlug & Play O3 Air unit",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Flywoo GOKU GN722 EVO HD BLHELI_S 40APlug & Play O3 Air unit (SKU: R113326) | Categories: (ESC) Drone Speed Controller",
+    "price": 8469,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/05/Flywoo-GOKU-GN722-EVO-HD-BLHELI_S-40APlug-amp-Play-O3-Air-unit-3.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2199622",
+    "name": "FLYWOO GOKU GN745 45A AIO 32bit (ICM42688P) V3",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "FLYWOO GOKU GN745 45A AIO 32bit (ICM42688P) V3 (SKU: R153596) | Categories: (ESC) Drone Speed Controller",
+    "price": 10132,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/01/36-9.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2044017",
+    "name": "Flywoo GOKU HEX BS13A ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Flywoo GOKU HEX BS13A ESC (SKU: R113318) | Categories: (ESC) Drone Speed Controller",
+    "price": 4666,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/05/3-18.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2044018",
+    "name": "Flywoo GOKU HEX GN405 Nano 16*16 STACK  ICM42688( FC+13A ESC)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Flywoo GOKU HEX GN405 Nano 16*16 STACK  ICM42688( FC+13A ESC) (SKU: R113322) | Categories: (ESC) Drone Speed Controller",
+    "price": 7509,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/05/24-7.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2044019",
+    "name": "Flywoo GOKU HEX GN405 Nano Flight controller (16*16  ICM42688)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Flywoo GOKU HEX GN405 Nano Flight controller (16*16  ICM42688) (SKU: R113320) | Categories: (ESC) Drone Speed Controller",
+    "price": 4569,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/05/45-5.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1629309",
+    "name": "Foxeer Reaper F4 60A Slim ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Foxeer Reaper F4 60A Slim ESC (SKU: 1629309) | Categories: (ESC) Drone Speed Controller",
+    "price": 9479,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2023/07/8-9.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1629311",
+    "name": "Foxeer Reaper F4 65A ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Foxeer Reaper F4 65A ESC (SKU: 1629311) | Categories: (ESC) Drone Speed Controller",
+    "price": 11429,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2023/06/1629311-04.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1629313",
+    "name": "Foxeer Reaper F4 Mini 60A ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Foxeer Reaper F4 Mini 60A ESC (SKU: 1629313) | Categories: (ESC) Drone Speed Controller",
+    "price": 9479,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2023/07/14-7.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1259550",
+    "name": "FrSky Smart Port RPM and Temperature Sensor",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "FrSky Smart Port RPM and Temperature Sensor (SKU: 1259550) | Categories: (ESC) Drone Speed Controller",
+    "price": 2689,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2022/08/58.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-3186264",
+    "name": "GEPRC TAKER H60_BLS 60A 4IN1 ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "GEPRC TAKER H60_BLS 60A 4IN1 ESC (SKU: R259543) | Categories: (ESC) Drone Speed Controller",
+    "price": 5399,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/12/0.1-52.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2587536",
+    "name": "GEPRC-BLS60A-4IN1 ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "GEPRC-BLS60A-4IN1 ESC (SKU: R214057) | Categories: (ESC) Drone Speed Controller",
+    "price": 5399,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/04/8-7.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1345177",
+    "name": "HENGE 8A UBEC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "HENGE 8A UBEC (SKU: 1345177) | Categories: (ESC) Drone Speed Controller",
+    "price": 1067,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2022/10/20-1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1953502",
+    "name": "HGLRC 30amp 3-5S Dshot600 BLHeli_S 16.5 BB2 ESC for RC Drone",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "HGLRC 30amp 3-5S Dshot600 BLHeli_S 16.5 BB2 ESC for RC Drone (SKU: R101707) | Categories: (ESC) Drone Speed Controller",
+    "price": 1779,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/04/26.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2595584",
+    "name": "HGLRC SPECTER 90A Single ESC High-Performance Professional ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "HGLRC SPECTER 90A Single ESC High-Performance Professional ESC (SKU: R214495) | Categories: (ESC) Drone Speed Controller",
+    "price": 4119,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/04/34-3.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2595585",
+    "name": "HGLRC SPECTER F722 40A 6 in 1 High-Performance AIO",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "HGLRC SPECTER F722 40A 6 in 1 High-Performance AIO (SKU: R214494) | Categories: (ESC) Drone Speed Controller",
+    "price": 9479,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/04/36-2.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1119200",
+    "name": "Hobbywing Quicrun 1:10 1/8 Wp Crawler Borstel Geborsteld 80A ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Hobbywing Quicrun 1:10 1/8 Wp Crawler Borstel Geborsteld 80A ESC (SKU: 1119200) | Categories: (ESC) Drone Speed Controller",
+    "price": 4949,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/10/hobbywing-QUICRUN-WP-CRAWLER-BRUSHED-6-310x310_0.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1251292",
+    "name": "HobbyWing QuicRun 1625 25A waterproof Brushed Electronic Speed ​​Controller",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "HobbyWing QuicRun 1625 25A waterproof Brushed Electronic Speed ​​Controller (SKU: 1251292) | Categories: (ESC) Drone Speed Controller",
+    "price": 2469,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2022/04/3-2.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1615373",
+    "name": "Hobbywing QuicRun WP 1080 G2 Brushed Electronic Speed Controller (ESC)",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Hobbywing QuicRun WP 1080 G2 Brushed Electronic Speed Controller (ESC) (SKU: 1615373) | Categories: (ESC) Drone Speed Controller",
+    "price": 5619,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2023/08/24-1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1987440",
+    "name": "Hobbywing Servo UBEC 25A HV",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Hobbywing Servo UBEC 25A HV (SKU: R110760) | Categories: (ESC) Drone Speed Controller",
+    "price": 7109,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/05/9-9.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1615375",
+    "name": "Hobbywing Skywalker 100A V2-Ubec",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Hobbywing Skywalker 100A V2-Ubec (SKU: 1615375) | Categories: (ESC) Drone Speed Controller",
+    "price": 4449,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2023/08/21-1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1119206",
+    "name": "Hobbywing Skywalker- 80A UBEC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Hobbywing Skywalker- 80A UBEC (SKU: 1119206) | Categories: (ESC) Drone Speed Controller",
+    "price": 4739,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/12/18-1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1119201",
+    "name": "Hobbywing Skywalker-20A- UBEC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Hobbywing Skywalker-20A- UBEC (SKU: 1119201) | Categories: (ESC) Drone Speed Controller",
+    "price": 1569,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/12/4-3.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1119202",
+    "name": "Hobbywing Skywalker-30A- UBEC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Hobbywing Skywalker-30A- UBEC (SKU: 1119202) | Categories: (ESC) Drone Speed Controller",
+    "price": 1899,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/12/38-2.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1863247",
+    "name": "Hobbywing SKYWALKER-30A-V2 ESC Fixed Wing",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Hobbywing SKYWALKER-30A-V2 ESC Fixed Wing (SKU: 1863247) | Categories: (ESC) Drone Speed Controller",
+    "price": 1829,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/01/27-4.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1119203",
+    "name": "Hobbywing Skywalker-40A",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Hobbywing Skywalker-40A (SKU: 1119203) | Categories: (ESC) Drone Speed Controller",
+    "price": 1801,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/12/28-1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1863249",
+    "name": "Hobbywing SKYWALKER-40A-V2 ESC Fixed Wing",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Hobbywing SKYWALKER-40A-V2 ESC Fixed Wing (SKU: 1863249) | Categories: (ESC) Drone Speed Controller",
+    "price": 1889,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/01/15-3.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1119204",
+    "name": "Hobbywing Skywalker-50A- UBEC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Hobbywing Skywalker-50A- UBEC (SKU: 1119204) | Categories: (ESC) Drone Speed Controller",
+    "price": 2669,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2021/12/12-2.png",
+    "inStock": true
+  },
+  {
+    "id": "robu-1863250",
+    "name": "Hobbywing SKYWALKER-50A-V2 ESC Fixed Wing",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Hobbywing SKYWALKER-50A-V2 ESC Fixed Wing (SKU: 1863250) | Categories: (ESC) Drone Speed Controller",
+    "price": 2439,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/01/1-58.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1119205",
+    "name": "Hobbywing Skywalker-60A- UBEC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Hobbywing Skywalker-60A- UBEC (SKU: 1119205) | Categories: (ESC) Drone Speed Controller",
+    "price": 3219,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2022/03/1-19.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1615379",
+    "name": "Hobbywing XRotor 20A Drone ESC",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Hobbywing XRotor 20A Drone ESC (SKU: 1615379) | Categories: (ESC) Drone Speed Controller",
+    "price": 1749,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2023/07/33-8.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1357455",
+    "name": "Hobbywing Xrotor 40A ESC for DIY Multicopter Drone",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Hobbywing Xrotor 40A ESC for DIY Multicopter Drone (SKU: 1357455) | Categories: (ESC) Drone Speed Controller",
+    "price": 2980,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2022/09/19-1.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-2976298",
+    "name": "Hobbywing XRotor FPV G2 ESC 4in1 65A - NEW Version",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Hobbywing XRotor FPV G2 ESC 4in1 65A - NEW Version (SKU: R256270) | Categories: (ESC) Drone Speed Controller",
+    "price": 6729,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/10/25.jpg",
+    "inStock": true
+  },
+  {
+    "id": "robu-1615380",
+    "name": "Hobbywing XRotor FPV G2 ESC 4in1 65A - Old Version",
+    "category": "(ESC) Drone Speed Controller",
+    "description": "Hobbywing XRotor FPV G2 ESC 4in1 65A - Old Version (SKU: 1615380) | Categories: (ESC) Drone Speed Controller",
+    "price": 5949,
+    "image": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/06/1-3.jpg",
+    "inStock": true
+  }
 ]
