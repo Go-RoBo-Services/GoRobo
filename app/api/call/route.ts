@@ -8,6 +8,7 @@ import {
 import { guardApiRequest } from "@/lib/api-guard"
 import { handleCorsPreflight, jsonWithCors } from "@/lib/cors"
 import { formatZodError } from "@/lib/validation"
+import { isZohoCrmConfigured, syncLeadToZohoCrm } from "@/lib/zoho-crm"
 
 const callPostSchema = z.object({
   clientIdentity: z.string().trim().max(80).optional(),
@@ -54,6 +55,16 @@ export async function POST(req: NextRequest) {
     let twilioToken: string | null = null
     if (clientIdentity && session.mode === "webrtc") {
       twilioToken = await generateTwilioVoiceToken(clientIdentity)
+    }
+
+    if (isZohoCrmConfigured() && phone) {
+      await syncLeadToZohoCrm({
+        name: customerName || "Web Customer",
+        phone,
+        source: "Voice Support Call",
+        subject: topic || "Hardware & Component Technical Support",
+        message: `Call ID: ${session.callId} (${session.mode})`,
+      }).catch(() => {})
     }
 
     return jsonWithCors(req, {

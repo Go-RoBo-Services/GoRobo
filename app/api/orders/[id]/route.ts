@@ -10,6 +10,7 @@ import { getAuthenticatedSession } from "@/lib/auth-server"
 import { guardApiRequest } from "@/lib/api-guard"
 import { handleCorsPreflight, jsonWithCors } from "@/lib/cors"
 import { adminUpdateOrderSchema, formatZodError } from "@/lib/validation"
+import { isZohoCrmConfigured, syncOrderToZohoCrm } from "@/lib/zoho-crm"
 
 export async function OPTIONS(req: NextRequest) {
   return handleCorsPreflight(req, "GET, PATCH, DELETE, OPTIONS")
@@ -138,6 +139,10 @@ export async function PATCH(
         { success: false, error: "Order not found or update failed" },
         { status: 404 }
       )
+    }
+
+    if (isZohoCrmConfigured()) {
+      await syncOrderToZohoCrm(updated).catch(() => {})
     }
 
     return jsonWithCors(req, { success: true, order: updated })

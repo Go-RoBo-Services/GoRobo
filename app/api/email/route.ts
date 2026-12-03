@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server"
 import { z } from "zod"
 import { sendInquiryEmail, InquiryEmailPayload } from "@/lib/email"
+import { isZohoCrmConfigured, syncLeadToZohoCrm } from "@/lib/zoho-crm"
 import { guardApiRequest } from "@/lib/api-guard"
 import { handleCorsPreflight, jsonWithCors } from "@/lib/cors"
 import { escapeHtml, formatZodError } from "@/lib/validation"
@@ -55,6 +56,17 @@ export async function POST(req: NextRequest) {
     }
 
     const result = await sendInquiryEmail(payload)
+
+    if (isZohoCrmConfigured()) {
+      await syncLeadToZohoCrm({
+        name: data.customerName || "Prospective Client",
+        email: data.customerEmail,
+        phone: data.customerPhone,
+        source: data.source || "Go-RoBo AI Chatbot Widget",
+        subject: data.subject || "Customer Inquiry from Go-RoBo AI Assistant",
+        message: data.message,
+      }).catch(() => {})
+    }
 
     return jsonWithCors(req, {
       success: result.success,

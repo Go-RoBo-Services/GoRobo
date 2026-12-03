@@ -10,6 +10,7 @@ import { guardApiRequest, checkDistributedRateLimit } from "@/lib/api-guard"
 import { getClientIp } from "@/lib/rate-limit"
 import { handleCorsPreflight, jsonWithCors } from "@/lib/cors"
 import { formatZodError, phoneOtpActionSchema } from "@/lib/validation"
+import { isZohoCrmConfigured, upsertContactToZohoCrm } from "@/lib/zoho-crm"
 
 /**
  * Go-RoBo Phone OTP Authentication & Saved Delivery Addresses Gateway
@@ -285,6 +286,15 @@ export async function POST(req: NextRequest) {
         } catch {
           // Safe fallback if optional Supabase sync fails
         }
+      }
+
+      if (isZohoCrmConfigured()) {
+        await upsertContactToZohoCrm({
+          name: existing.name,
+          phone: existing.phone,
+          email: existing.email,
+          source: "Phone OTP Sign-In",
+        }).catch(() => {})
       }
 
       const token = createUserSessionToken(phone, userId)

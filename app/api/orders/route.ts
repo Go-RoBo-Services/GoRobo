@@ -21,6 +21,7 @@ import {
   orderStatusEnum,
 } from "@/lib/validation"
 import { computeAuthoritativeOrderPricing } from "@/lib/order-pricing"
+import { isZohoCrmConfigured, syncOrderToZohoCrm } from "@/lib/zoho-crm"
 import { z } from "zod"
 
 const patchOrderWithIdSchema = adminUpdateOrderSchema.extend({
@@ -252,6 +253,10 @@ export async function POST(req: NextRequest) {
       payment_status: "pending",
     })
 
+    if (isZohoCrmConfigured()) {
+      await syncOrderToZohoCrm(order).catch(() => {})
+    }
+
     return jsonWithCors(
       req,
       {
@@ -327,6 +332,10 @@ export async function PATCH(req: NextRequest) {
         { success: false, error: "Order not found or update failed" },
         { status: 404 }
       )
+    }
+
+    if (isZohoCrmConfigured()) {
+      await syncOrderToZohoCrm(updated).catch(() => {})
     }
 
     return jsonWithCors(req, { success: true, order: updated })

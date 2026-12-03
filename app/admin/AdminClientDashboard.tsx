@@ -132,6 +132,7 @@ import { InvoiceTemplate } from "@/components/InvoiceTemplate"
 import { COMPANY_FULL_LEGAL_NAME, BRAND_NAME, COMPANY_GSTIN } from "@/lib/site"
 import { AdminComponentsTab } from "./AdminComponentsTab"
 import { AdminInvoicesTab } from "./AdminInvoicesTab"
+import { AdminZohoCrmTab } from "./AdminZohoCrmTab"
 
 // ── Auth ─────────────────────────────────────────────────────────────────────
 // Server-side HttpOnly session auth strictly via /api/admin/auth (zero localStorage tokens)
@@ -924,7 +925,7 @@ export function AdminClientDashboard({
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null)
   const [showSqlModal, setShowSqlModal] = useState(false)
   const [dbStatus, setDbStatus] = useState<{ connected: boolean; tableExists: boolean; error?: string } | null>(null)
-  const [activeSection, setActiveSection] = useState<"live" | "past" | "components" | "invoices">("live")
+  const [activeSection, setActiveSection] = useState<"live" | "past" | "components" | "invoices" | "zoho">("live")
 
   const handleQuickStatusUpdate = async (order: Order, newStatus: OrderStatus) => {
     try {
@@ -1344,6 +1345,19 @@ export function AdminClientDashboard({
               <Receipt className="size-4 text-violet-400" />
               <span>🧾 Invoice Generator</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveSection("zoho")}
+              className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer ${
+                activeSection === "zoho"
+                  ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-500/25 ring-1 ring-white/20"
+                  : "bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <Database className="size-4 text-emerald-300" />
+              <span>🔗 Zoho CRM</span>
+            </button>
           </div>
 
           <div className="flex items-center gap-2">
@@ -1362,10 +1376,15 @@ export function AdminClientDashboard({
                 <Layers className="size-3.5 text-cyan-400" />
                 <span>Full Catalog Sync Active · <strong>6,569 Items in Supabase</strong></span>
               </div>
-            ) : (
+            ) : activeSection === "invoices" ? (
               <div className="flex items-center gap-2 text-xs text-violet-300 bg-violet-500/10 border border-violet-500/20 px-3 py-1.5 rounded-xl">
                 <Receipt className="size-3.5 text-violet-400" />
                 <span>GST Tax Invoice Tool · Print & PDF Support</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-xl">
+                <Database className="size-3.5 text-emerald-400" />
+                <span>Zoho CRM v8 Sync · Leads, Contacts &amp; Deals</span>
               </div>
             )}
           </div>
@@ -1374,6 +1393,8 @@ export function AdminClientDashboard({
         {/* ── SECTION CONTENT SWITCHER ── */}
         {activeSection === "components" ? (
           <AdminComponentsTab />
+        ) : activeSection === "zoho" ? (
+          <AdminZohoCrmTab />
         ) : activeSection === "invoices" ? (
           <AdminInvoicesTab
             orders={orders}

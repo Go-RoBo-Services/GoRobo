@@ -2,6 +2,7 @@ import { NextRequest } from "next/server"
 import { z } from "zod"
 import { generateProjectEstimate } from "@/lib/project-estimate"
 import { getAuthenticatedSession } from "@/lib/auth-server"
+import { isZohoCrmConfigured, syncLeadToZohoCrm } from "@/lib/zoho-crm"
 import { guardApiRequest } from "@/lib/api-guard"
 import { handleCorsPreflight, jsonWithCors } from "@/lib/cors"
 import { formatZodError, sanitizePromptInput } from "@/lib/validation"
@@ -82,6 +83,20 @@ export async function POST(req: NextRequest) {
 
     // Never accept client-supplied API keys — server uses verified server-only GEMINI_API_KEY
     const result = await generateProjectEstimate(safeInput)
+
+    if (isZohoCrmConfigured() && (session.email || session.phone)) {
+      const est = result as { totalEstimateInr?: number; projectTitle?: string }
+      await syncLeadToZohoCrm({
+        name: session.email ? session.email.split("@")[0] : session.phone || "Go RoBo Maker",
+        email: session.email || undefined,
+        phone: session.phone || undefined,
+        source: "AI Project Estimator",
+        subject: est?.projectTitle || "AI Project Estimation Request",
+        message: safeInput,
+        estimatedAmount: typeof est?.totalEstimateInr === "number" ? est.totalEstimateInr : undefined,
+      }).catch(() => {})
+    }
+
     return jsonWithCors(req, result)
   } catch (err: unknown) {
     console.error("[project-estimate] Unhandled error:", err)

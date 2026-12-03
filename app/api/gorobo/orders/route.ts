@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server"
 import { insertOrder, fetchAllOrders } from "@/lib/orders-db"
 import { sendOrderNotificationEmail } from "@/lib/email"
+import { isZohoCrmConfigured, syncOrderToZohoCrm } from "@/lib/zoho-crm"
 import { verifyAdminRequest, isSafeOutboundUrl } from "@/lib/security"
 import { getAuthenticatedSession } from "@/lib/auth-server"
 import { guardApiRequest } from "@/lib/api-guard"
@@ -127,6 +128,10 @@ export async function POST(req: NextRequest) {
       })
     } catch {
       // Non-blocking notification failure
+    }
+
+    if (isZohoCrmConfigured()) {
+      await syncOrderToZohoCrm(placed).catch(() => {})
     }
 
     return jsonWithCors(

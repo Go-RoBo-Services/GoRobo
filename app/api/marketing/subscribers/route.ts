@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server"
 import { getMarketingSubscribers, subscribeToMarketing } from "@/lib/supabase-server"
+import { isZohoCrmConfigured, syncLeadToZohoCrm } from "@/lib/zoho-crm"
 import { verifyAdminRequest } from "@/lib/security"
 import { guardApiRequest } from "@/lib/api-guard"
 import { handleCorsPreflight, jsonWithCors } from "@/lib/cors"
@@ -73,6 +74,15 @@ export async function POST(req: NextRequest) {
       parsed.data.email,
       parsed.data.name || undefined
     )
+
+    if (isZohoCrmConfigured()) {
+      await syncLeadToZohoCrm({
+        name: parsed.data.name || parsed.data.email.split("@")[0],
+        email: parsed.data.email,
+        source: "Newsletter / Updates",
+        subject: "Go RoBo Marketing Opt-In Subscriber",
+      }).catch(() => {})
+    }
 
     return jsonWithCors(
       req,

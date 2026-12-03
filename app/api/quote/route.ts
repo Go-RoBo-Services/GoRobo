@@ -6,6 +6,7 @@ import {
   formatQuotationMarkdown,
 } from "@/lib/quotation"
 import { getLiveProducts } from "@/lib/products-db"
+import { isZohoCrmConfigured, syncLeadToZohoCrm } from "@/lib/zoho-crm"
 import { guardApiRequest } from "@/lib/api-guard"
 import { handleCorsPreflight, jsonWithCors } from "@/lib/cors"
 import { formatZodError } from "@/lib/validation"
@@ -93,6 +94,18 @@ export async function POST(req: NextRequest) {
     quotation.emailRecipient = "goroboservices@gmail.com"
 
     const formattedMarkdown = formatQuotationMarkdown(quotation)
+
+    if (isZohoCrmConfigured() && (customerInfo.email || customerInfo.phone)) {
+      await syncLeadToZohoCrm({
+        name: customerInfo.name,
+        email: customerInfo.email || undefined,
+        phone: customerInfo.phone || undefined,
+        source: "Component Quotation",
+        subject: `BOM Quotation ${quotation.id} (${quotation.items.length} items)`,
+        message: rawText,
+        estimatedAmount: quotation.grandTotal,
+      }).catch(() => {})
+    }
 
     return jsonWithCors(req, {
       success: true,
