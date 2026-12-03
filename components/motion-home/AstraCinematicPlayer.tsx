@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import {
   Camera,
+  CameraOff,
   Upload,
   Sparkles,
   Zap,
@@ -136,6 +137,14 @@ export function AstraCinematicPlayer() {
     }
     setCameraActive(false);
   }, []);
+
+  const turnOffCamera = useCallback(() => {
+    cameraRequestedRef.current = false;
+    setContinuousScan(false);
+    setCameraError(null);
+    stopCamera();
+    setHudStatus(INITIAL_HARDWARE_HUD_STATUS);
+  }, [stopCamera]);
 
   const startCamera = useCallback(async (facing: "environment" | "user" = "environment") => {
     stopCamera();
@@ -727,6 +736,18 @@ export function AstraCinematicPlayer() {
                     <RefreshCw className={`size-3 ${continuousScan ? "animate-spin text-emerald-400" : ""}`} />
                     <span>Auto-Scan: {continuousScan ? "ON" : "OFF"}</span>
                   </button>
+
+                  <button
+                    onClick={() => {
+                      playSound("click");
+                      turnOffCamera();
+                    }}
+                    className="flex items-center gap-1.5 rounded-full border border-red-500/40 bg-red-500/15 hover:bg-red-500/25 px-3 py-1.5 text-[11px] font-mono font-bold text-red-300 backdrop-blur-md transition-all cursor-pointer active:scale-95"
+                    title="Turn Off Camera"
+                  >
+                    <CameraOff className="size-3" />
+                    <span>Turn Off Camera</span>
+                  </button>
                 </>
               )}
             </div>
@@ -812,9 +833,9 @@ export function AstraCinematicPlayer() {
         </div>
       </div>
 
-      {/* ── Primary Action Bar (Scan Now Button) ── */}
+      {/* ── Primary Action Bar (Scan Now + Turn Off Camera) ── */}
       {mode === "camera" && cameraActive && (
-        <div className="border-t border-white/10 bg-black/80 px-4 sm:px-6 py-3.5 flex items-center justify-center">
+        <div className="border-t border-white/10 bg-black/80 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-center gap-3">
           <button
             onClick={captureFrameAndDetect}
             disabled={isScanning}
@@ -822,6 +843,17 @@ export function AstraCinematicPlayer() {
           >
             <Camera className="size-4 transition-transform group-hover:scale-110" />
             <span>{isScanning ? "Analyzing Hardware Optics..." : "Detect Hardware Now"}</span>
+          </button>
+
+          <button
+            onClick={() => {
+              playSound("click");
+              turnOffCamera();
+            }}
+            className="flex items-center gap-2 rounded-full border border-red-500/40 bg-red-500/15 hover:bg-red-500/25 text-red-200 px-6 py-3 text-xs sm:text-sm font-bold transition-all active:scale-95 cursor-pointer"
+          >
+            <CameraOff className="size-4" />
+            <span>Turn Off Camera</span>
           </button>
         </div>
       )}
