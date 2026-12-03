@@ -311,7 +311,7 @@ export function ExplodedHardwareHero({ className = "" }: { className?: string })
         title="Go RoBo 3D Hardware Motion & Electronic Architecture"
         subtitle="CAD Animation · Multi-Layer Electronics"
         posterSrc="/images/esd-packaging-dispatch.jpg"
-        videoSrc="/videos/hardware-motion.mp4"
+        motionScene="hardware-architecture"
         tags={["Hardware CAD", "40A MOSFET Stage", "Heavy Copper PCB", "Go RoBo Studio"]}
         description="High-fidelity 3D motion visualization demonstrating stacked robotics architecture, high-efficiency power stages, and rapid engineering dispatch."
       />

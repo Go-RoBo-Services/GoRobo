@@ -686,7 +686,7 @@ export function BuzzRadarHero({ showSampleGrid = false }: { showSampleGrid?: boo
         title="Go RoBo ESD Packaging & 30-Min Telemetry Dispatch"
         subtitle="Guindy Central Dispatch · Stage 1 Quality Protocol"
         posterSrc="/images/esd-packaging-dispatch.jpg"
-        videoSrc="/videos/esd-packaging.mp4"
+        motionScene="esd-packaging"
         description="Every microcontroller, motor driver, and sensor is vacuum-sealed in static-dissipative shielding pouches with a tamper-evident holographic inspection seal before handover to two-wheeler express riders."
         tags={["ESD Moisture Barrier", "Holographic Seal", "30-Min Telemetry", "Chennai Express"]}
       />

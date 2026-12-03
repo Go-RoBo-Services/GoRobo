@@ -22,6 +22,10 @@ import {
   Textarea,
 } from "@amazecontinuityprojects/amazeui"
 import { formatINR, type Product } from "@/lib/products"
+import {
+  getHardwareMotionProfile,
+  getSceneProductPoster,
+} from "@/lib/hardware-motion"
 import { buildInquiryUrl } from "@/lib/contact"
 import { useCart } from "@/components/cart-context"
 import { useFlyToCart } from "@/components/motion/FlyToCartContext"
@@ -68,6 +72,12 @@ export function ProductDialog({ product, open, onOpenChange }: ProductDialogProp
   }, [open, product?.id, springX, springY])
 
   if (!open || !product) return null
+
+  const motionProfile = getHardwareMotionProfile(product.category, product.name)
+  const resolvedProductPoster =
+    !dialogImgErr && product.image
+      ? product.image
+      : getSceneProductPoster(product.category, product.name)
 
   const handlePreviewMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!previewContainerRef.current) return
@@ -393,30 +403,30 @@ export function ProductDialog({ product, open, onOpenChange }: ProductDialogProp
                     </button>
                   </div>
 
-                  {/* Telemetry Waveform simulation */}
+                  {/* Category-calibrated Electrical & Bus Telemetry */}
                   <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
                     <div className="p-2 rounded-xl bg-zinc-900/80 border border-zinc-800">
                       <span className="text-zinc-500 block text-[10px]">Operating Rail</span>
-                      <span className="font-bold text-emerald-400">3.3V / 5.0V DC</span>
+                      <span className="font-bold text-emerald-400">{motionProfile.operatingRail}</span>
                     </div>
                     <div className="p-2 rounded-xl bg-zinc-900/80 border border-zinc-800">
                       <span className="text-zinc-500 block text-[10px]">Thermal Profile</span>
-                      <span className="font-bold text-amber-400">Passive SMD Heatpad</span>
+                      <span className="font-bold text-amber-400">{motionProfile.thermalProfile}</span>
                     </div>
                     <div className="p-2 rounded-xl bg-zinc-900/80 border border-zinc-800">
                       <span className="text-zinc-500 block text-[10px]">Bus Telemetry</span>
-                      <span className="font-bold text-sky-400">I2C / SPI / UART</span>
+                      <span className="font-bold text-sky-400">{motionProfile.busInterface}</span>
                     </div>
                     <div className="p-2 rounded-xl bg-zinc-900/80 border border-zinc-800">
-                      <span className="text-zinc-500 block text-[10px]">ESD Protection</span>
-                      <span className="font-bold text-emerald-300">Moisture Barrier Pouch</span>
+                      <span className="text-zinc-500 block text-[10px]">Packaging &amp; Guard</span>
+                      <span className="font-bold text-emerald-300">{motionProfile.protectionClass}</span>
                     </div>
                   </div>
 
-                  {/* Project Build Video / Motion Viewport Trigger */}
+                  {/* Product Motion Studio Trigger */}
                   <div className="pt-2 border-t border-zinc-800 flex flex-col gap-2">
                     <span className="text-xs text-zinc-300 leading-snug">
-                      Inspect how this component integrates into autonomous rovers, FPV drones, and collegiate robotics builds.
+                      Launch the interactive 3D motion preview tailored to {product.name}, its electrical specs, and live dispatch status.
                     </span>
                     <button
                       type="button"
@@ -424,7 +434,7 @@ export function ProductDialog({ product, open, onOpenChange }: ProductDialogProp
                       className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 py-2.5 px-4 text-xs font-bold transition-all shadow-md cursor-pointer hover:scale-[1.02]"
                     >
                       <Film className="size-3.5" />
-                      <span>Watch in Live Project Build &amp; Motion</span>
+                      <span>Watch Product Motion &amp; Spec Video</span>
                     </button>
                   </div>
                 </div>
@@ -479,25 +489,26 @@ export function ProductDialog({ product, open, onOpenChange }: ProductDialogProp
           </Button>
         </div>
 
-        {/* 3D Motion & Video Viewport Modal */}
+        {/* 3D Motion & Product Video Studio Modal */}
         {videoModalOpen && (
           <VideoMotionModal
             isOpen={videoModalOpen}
             onClose={() => setVideoModalOpen(false)}
-            title={`${product.name} — 3D Motion & Assembly View`}
-            subtitle={`Category: ${product.category} · SKU: GR-${product.id.padStart(4, "0")}`}
-            posterSrc={
-              /drone|fpv|propeller|flight controller|esc/i.test(product.name + " " + product.category)
-                ? "/images/fpv-drone-build.jpg"
-                : /rover|motor|wheel|chassis/i.test(product.name + " " + product.category)
-                ? "/images/autonomous-rover-build.jpg"
-                : /lidar|laser|distance|optical|sonar/i.test(product.name + " " + product.category)
-                ? "/images/slam-lidar-ugv-build.jpg"
-                : "/images/esd-packaging-dispatch.jpg"
-            }
-            videoSrc="/videos/hardware-motion.mp4"
-            description={product.description || "Production-grade electronic component verified for high-speed Chennai 30-min dispatch, collegiate robotics prototypes, and custom maker builds."}
-            tags={[product.category, "ESD Packaged", "30-Min Dispatch", "Go RoBo Hardware"]}
+            title={`${product.name} — 3D Product & Spec Showcase`}
+            subtitle={`${product.category} · SKU: GR-${product.id.padStart(4, "0")}`}
+            posterSrc={resolvedProductPoster}
+            motionScene="product"
+            productMedia={{
+              id: product.id,
+              name: product.name,
+              category: product.category,
+              priceFormatted: formatINR(product.price),
+              image: resolvedProductPoster,
+              inStock: product.inStock,
+              description: product.description,
+            }}
+            description={product.description || "Production-grade electronic component verified for high-speed Chennai dispatch, collegiate robotics prototypes, and custom maker builds."}
+            tags={[product.category, ...motionProfile.calloutTags]}
           />
         )}
       </motion.div>

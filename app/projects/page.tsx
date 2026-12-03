@@ -37,6 +37,7 @@ import { useCart } from "@/components/cart-context"
 import { formatINR, type Product } from "@/lib/products"
 import { resolveCatalogProduct } from "@/lib/project-simulator"
 import { VideoMotionModal } from "@/components/media/VideoMotionModal"
+import type { MotionSceneType } from "@/lib/hardware-motion"
 import {
   buildDroneInquiryUrl,
   buildRoverInquiryUrl,
@@ -75,7 +76,7 @@ export interface ProjectBlueprint {
   components: BOMItem[]
   catalogCategory: string
   image: string
-  videoUrl?: string
+  motionScene?: MotionSceneType
 }
 
 // ── Project Blueprints Data ──────────────────────────────────────────────────
@@ -91,7 +92,7 @@ const PROJECT_BLUEPRINTS: ProjectBlueprint[] = [
     buildTime: "4–6 Hours",
     powerSource: "4S / 6S LiPo Battery",
     image: "/images/fpv-drone-build.jpg",
-    videoUrl: "/videos/drone-build.mp4",
+    motionScene: "drone-build",
     description:
       "A battle-tested carbon fiber 5-inch FPV quadcopter architecture built for acrobatic freestyle, high-speed racing, or autonomous waypoint navigation.",
     highlights: [
@@ -174,7 +175,7 @@ const PROJECT_BLUEPRINTS: ProjectBlueprint[] = [
     buildTime: "2–3 Hours",
     powerSource: "7.4V–11.1V Lithium Battery",
     image: "/images/autonomous-rover-build.jpg",
-    videoUrl: "/videos/rover-build.mp4",
+    motionScene: "rover-build",
     description:
       "A rugged all-terrain smart rover with ultrasonic ranging radar, dual motor driver bridge, and autonomous pathfinding algorithms for robotics competitions.",
     highlights: [
@@ -257,7 +258,7 @@ const PROJECT_BLUEPRINTS: ProjectBlueprint[] = [
     buildTime: "6–10 Hours",
     powerSource: "12V 3S Li-Ion High-Capacity",
     image: "/images/slam-lidar-ugv-build.jpg",
-    videoUrl: "/videos/slam-ugv.mp4",
+    motionScene: "slam-ugv",
     description:
       "Advanced research-grade unmanned ground vehicle featuring 360° 2D LiDAR, 6-DOF IMU sensor fusion, and high-torque metal gear motors for ROS 2 Hector SLAM.",
     highlights: [
@@ -1220,7 +1221,7 @@ export default function ProjectsHubPage() {
           title={activeMediaModal.title}
           subtitle={`${activeMediaModal.badge} · ${activeMediaModal.buildTime}`}
           posterSrc={activeMediaModal.image}
-          videoSrc={activeMediaModal.videoUrl}
+          motionScene={activeMediaModal.motionScene}
           description={activeMediaModal.description}
           tags={[activeMediaModal.difficulty, activeMediaModal.powerSource, activeMediaModal.catalogCategory]}
         />

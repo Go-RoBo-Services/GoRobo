@@ -24,6 +24,7 @@ import {
 import { useCatalog } from "@/components/catalog-context";
 import { AstraTiltCard } from "./AstraTiltCard";
 import { VideoMotionModal } from "@/components/media/VideoMotionModal";
+import type { MotionSceneType } from "@/lib/hardware-motion";
 import {
   buildDroneInquiryUrl,
   buildRoverInquiryUrl,
@@ -39,7 +40,7 @@ export function ProjectEngineeringSection() {
     title: string;
     subtitle: string;
     posterSrc: string;
-    videoSrc: string;
+    motionScene: MotionSceneType;
     tags: string[];
     description: string;
   }>({
@@ -47,7 +48,7 @@ export function ProjectEngineeringSection() {
     title: "",
     subtitle: "",
     posterSrc: "",
-    videoSrc: "",
+    motionScene: "drone-build",
     tags: [],
     description: "",
   });
@@ -233,7 +234,7 @@ export function ProjectEngineeringSection() {
                       title: "5-Inch Freestyle FPV Racing Drone Build",
                       subtitle: "CAD Blueprint · F405 FC · DShot600 ESC",
                       posterSrc: "/images/fpv-drone-build.jpg",
-                      videoSrc: "/videos/drone-build.mp4",
+                      motionScene: "drone-build",
                       tags: ["4K Cinematic", "FPV Drone", "F405 Flight Controller", "Go RoBo Studio"],
                       description:
                         "Step-by-step avionics and motor soldering blueprint for high-thrust 5-inch carbon fiber quadcopters.",
@@ -347,7 +348,7 @@ export function ProjectEngineeringSection() {
                       title: "4WD Autonomous Smart Rover with Ultrasonic Radar",
                       subtitle: "CAD Blueprint · BTS7960 Driver · ESP32",
                       posterSrc: "/images/autonomous-rover-build.jpg",
-                      videoSrc: "/videos/rover-build.mp4",
+                      motionScene: "rover-build",
                       tags: ["4K Cinematic", "Autonomous Rover", "ESP32", "BTS7960 43A", "Go RoBo Studio"],
                       description:
                         "Dual-bridge H-bridge driver stage coupled with rotating ultrasonic scanner and real-time obstacle avoidance telemetry.",
@@ -461,7 +462,7 @@ export function ProjectEngineeringSection() {
                       title: "LiDAR SLAM Industrial UGV & 3D Printed Rig",
                       subtitle: "CAD Blueprint · 360° Optical LiDAR",
                       posterSrc: "/images/slam-lidar-ugv-build.jpg",
-                      videoSrc: "/videos/slam-ugv.mp4",
+                      motionScene: "slam-ugv",
                       tags: ["4K Cinematic", "LiDAR SLAM", "3D Printing Rig", "Go RoBo Studio"],
                       description:
                         "Industrial autonomous ground vehicle platform featuring custom 3D printed brackets and 360-degree LiDAR optical laser scanner.",
@@ -539,7 +540,7 @@ export function ProjectEngineeringSection() {
         title={activeVideo.title}
         subtitle={activeVideo.subtitle}
         posterSrc={activeVideo.posterSrc}
-        videoSrc={activeVideo.videoSrc}
+        motionScene={activeVideo.motionScene}
         tags={activeVideo.tags}
         description={activeVideo.description}
       />
