@@ -16,7 +16,7 @@ export interface CommitGroup {
   commits: GitHubCommit[]
 }
 
-let memoryCache: { data: GitHubCommit[]; timestamp: number } | null = null
+const memoryCache: { data: GitHubCommit[]; timestamp: number } | null = null
 const CACHE_TTL_MS = 5 * 60 * 1000
 
 export function parseCommitType(message: string): GitHubCommit["type"] {

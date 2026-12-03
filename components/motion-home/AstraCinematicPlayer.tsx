@@ -353,8 +353,8 @@ export function AstraCinematicPlayer() {
     if (!ctx) return;
 
     let animId: number;
-    let width = (canvas.width = canvas.parentElement?.clientWidth || 800);
-    let height = (canvas.height = canvas.parentElement?.clientHeight || 450);
+    const width = (canvas.width = canvas.parentElement?.clientWidth || 800);
+    const height = (canvas.height = canvas.parentElement?.clientHeight || 450);
 
     const points: { x: number; y: number; angle: number; dist: number }[] = [];
     for (let i = 0; i < 90; i++) {

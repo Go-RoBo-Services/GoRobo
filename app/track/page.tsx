@@ -519,11 +519,13 @@ function TrackContent() {
   const [showEmbedMap, setShowEmbedMap] = useState(false)
   const [isScrapingLive, setIsScrapingLive] = useState(false)
 
+  const carrierTrackingUrl = order?.carrier_tracking_url
+
   const handleRefreshHyperlocal = useCallback(async () => {
-    if (!order?.carrier_tracking_url) return
+    if (!carrierTrackingUrl) return
     setIsScrapingLive(true)
     try {
-      const res = await fetch(`/api/track?url=${encodeURIComponent(order.carrier_tracking_url)}`)
+      const res = await fetch(`/api/track?url=${encodeURIComponent(carrierTrackingUrl)}`)
       const data = await res.json()
       if (data.success && data.tracking) {
         setOrder((prev) =>
@@ -542,7 +544,7 @@ function TrackContent() {
     } finally {
       setIsScrapingLive(false)
     }
-  }, [order?.carrier_tracking_url])
+  }, [carrierTrackingUrl])
 
   // Fetch tracking data with radar scan animation transition
   const executeSearch = useCallback(async (query: string, isSilent = false) => {

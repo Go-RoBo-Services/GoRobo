@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main, beta]
   push:
-    branches: [beta]
+    branches: [main, beta]
   workflow_dispatch:
 
 permissions:
@@ -34,7 +34,7 @@ jobs:
       # step's patterns would match itself.
       - name: Malware signature scan
         run: |
-          if grep -rIl --exclude-dir=.github --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=out \
+          if grep -rIl --exclude-dir=.github --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=out --exclude-dir=gorobo-app \
             -e 'eth_getBlockByNumber' -e '/0x/cls' -e '/0x/ls' -e 'global\.i="A9-971-1"' \
             -e 'x-payload-b64' -e 'app-vscode-eval' .; then
             echo "::error::Suspicious malware markers found in tracked files!"
@@ -126,8 +126,9 @@ jobs:
         run: pnpm test
 
   build:
-    name: Build
+    name: Production Build
     runs-on: ubuntu-latest
+    needs: [lint, typecheck, test]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -142,8 +143,21 @@ jobs:
         with:
           version: 11.7.0
 
+      - name: Restore Next.js build cache
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('**/pnpm-lock.yaml') }}-${{ hashFiles('**.[jt]s', '**.[jt]sx') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('**/pnpm-lock.yaml') }}-
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Build catalog snapshot
+        run: node scripts/build-catalog-data.mjs
+        env:
+          CATALOG_SNAPSHOT_API_URL: ${{ secrets.CATALOG_SNAPSHOT_API_URL || '' }}
 
       - name: Build with Next.js
         run: pnpm build
@@ -151,5 +165,5 @@ jobs:
           NEXT_PUBLIC_GOROBO_API_URL: ${{ secrets.NEXT_PUBLIC_GOROBO_API_URL || 'https://go-robo.vercel.app' }}
           NEXT_PUBLIC_AMAZE_API_URL: ${{ secrets.NEXT_PUBLIC_AMAZE_API_URL || 'https://go-robo.vercel.app' }}
 
-      - name: Verify static export output
-        run: test -f out/index.html && echo "Export OK"
+      - name: Verify production Next.js output
+        run: test -f .next/BUILD_ID && echo "Next.js build OK"

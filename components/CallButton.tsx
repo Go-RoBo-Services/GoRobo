@@ -26,6 +26,10 @@ import {
 } from "lucide-react"
 import { WHATSAPP_NUMBER, CONTACT_PHONE, CONTACT_EMAIL } from "@/lib/contact"
 
+function createSupportRoomId(): string {
+  return `gorobo-support-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
+}
+
 interface CallButtonProps {
   className?: string
   variant?: "primary" | "outline" | "compact" | "floating"
@@ -228,7 +232,7 @@ export function CallButton({
 
   // Start in-browser WebRTC room (Direct browser-to-admin voice stream)
   const handleStartBrowserCall = async () => {
-    const roomId = `gorobo-support-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
+    const roomId = createSupportRoomId()
     setWebrtcRoomId(roomId)
     startRingingSound()
 

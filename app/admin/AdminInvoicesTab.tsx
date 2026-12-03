@@ -55,7 +55,9 @@ export function AdminInvoicesTab({ orders, onOpenInvoiceModal, onCreateOrder }: 
   const [custEmail, setCustEmail] = useState("")
   const [custAddress, setCustAddress] = useState("")
   const [deliveryMode, setDeliveryMode] = useState<"normal" | "buzz" | "bolt">("normal")
-  const [customInvoiceNo, setCustomInvoiceNo] = useState(`INV-GRB-${Date.now().toString(36).toUpperCase()}`)
+  const [customInvoiceNo, setCustomInvoiceNo] = useState(
+    () => `INV-GRB-${Date.now().toString(36).toUpperCase()}`
+  )
 
   // Items in custom invoice
   const [lineItems, setLineItems] = useState<CustomLineItem[]>([
