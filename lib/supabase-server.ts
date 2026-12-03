@@ -12,6 +12,75 @@ import {
 export { isSupabaseCloudConfigured }
 
 let cachedAdminClient: SupabaseClient | null = null
+let cachedReachability: { checkedAt: number; configured: boolean; reachable: boolean; reason?: string } | null = null
+
+const SUPABASE_ADMIN_TIMEOUT_MS = 4000
+const SUPABASE_REACHABILITY_TTL_MS = 20_000
+
+async function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const timeoutSignal = AbortSignal.timeout(SUPABASE_ADMIN_TIMEOUT_MS)
+  const signal =
+    init?.signal && typeof AbortSignal.any === "function"
+      ? AbortSignal.any([init.signal, timeoutSignal])
+      : init?.signal || timeoutSignal
+  return fetch(input, { ...init, signal })
+}
+
+/**
+ * Checks whether the configured Supabase Cloud instance is reachable in DNS/TLS.
+ * Caches result briefly to prevent repeated timeouts during sign-in or catalog loads.
+ */
+export async function isSupabaseReachable(force = false): Promise<{
+  configured: boolean
+  reachable: boolean
+  reason?: string
+}> {
+  const configured = isSupabaseCloudConfigured()
+  if (!configured) {
+    return {
+      configured: false,
+      reachable: false,
+      reason: "Supabase project URL is not configured.",
+    }
+  }
+
+  const now = Date.now()
+  if (!force && cachedReachability && now - cachedReachability.checkedAt < SUPABASE_REACHABILITY_TTL_MS) {
+    return {
+      configured: cachedReachability.configured,
+      reachable: cachedReachability.reachable,
+      reason: cachedReachability.reason,
+    }
+  }
+
+  const url = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "")
+  const anonKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    ""
+
+  try {
+    const res = await fetch(`${url}/auth/v1/health`, {
+      method: "GET",
+      headers: anonKey ? { apikey: anonKey } : undefined,
+      signal: AbortSignal.timeout(2500),
+      cache: "no-store",
+    })
+    const reachable = res.status < 500
+    const reason = reachable ? undefined : `Supabase returned HTTP ${res.status}.`
+    cachedReachability = { checkedAt: now, configured: true, reachable, reason }
+    return { configured: true, reachable, reason }
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : "Supabase endpoint unreachable"
+    const result = {
+      configured: true,
+      reachable: false,
+      reason: `Supabase Auth is unreachable (${msg}).`,
+    }
+    cachedReachability = { checkedAt: now, ...result }
+    return result
+  }
+}
 
 /**
  * Server-only Supabase admin client (uses SUPABASE_SERVICE_ROLE_KEY, bypasses RLS).
@@ -31,6 +100,9 @@ export function getSupabaseAdmin(): SupabaseClient {
       auth: {
         persistSession: false,
         autoRefreshToken: false,
+      },
+      global: {
+        fetch: fetchWithTimeout,
       },
     })
   }

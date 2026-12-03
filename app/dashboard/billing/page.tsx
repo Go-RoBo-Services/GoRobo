@@ -16,6 +16,7 @@ import {
   ShoppingBag,
   Phone,
   MapPin,
+  AlertCircle,
 } from "lucide-react"
 import { useAuth } from "@/components/auth-context"
 import { CallButton } from "@/components/CallButton"
@@ -26,6 +27,15 @@ import { SavedAddressesManager } from "@/components/SavedAddressesManager"
 export default function BillingPage() {
   const { user, isAuthenticated, isLoading, openAuthModal, signInWithGoogle } = useAuth()
   const [orders, setOrders] = useState<Order[]>([])
+  const [authError, setAuthError] = useState<string | null>(null)
+
+  const handleGoogleSignIn = async () => {
+    setAuthError(null)
+    const result = await signInWithGoogle()
+    if (result?.error) {
+      setAuthError(result.error)
+    }
+  }
   const [collegeName, setCollegeName] = useState("")
   const [projectTitle, setProjectTitle] = useState("")
   const [isSaved, setIsSaved] = useState(false)
@@ -83,6 +93,13 @@ export default function BillingPage() {
           Sign in with your mobile number to manage your college lab addresses, tax invoicing details, and download certified GST vouchers.
         </p>
 
+        {authError && (
+          <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-left text-xs text-red-600 dark:text-red-400">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>{authError}</span>
+          </div>
+        )}
+
         <div className="mt-8 flex flex-col gap-3">
           <button
             onClick={openAuthModal}
@@ -92,7 +109,7 @@ export default function BillingPage() {
             <span>Sign in with Mobile (SMS OTP)</span>
           </button>
           <button
-            onClick={() => signInWithGoogle()}
+            onClick={handleGoogleSignIn}
             className="flex items-center justify-center gap-3 rounded-xl border border-border bg-card px-6 py-3 text-sm font-semibold text-foreground shadow-xs hover:bg-muted transition-all cursor-pointer"
           >
             <span>Sign in with Google</span>

@@ -181,6 +181,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsLoading(true)
     try {
       const origin = typeof window !== "undefined" ? window.location.origin : ""
+      const statusRes = await fetch("/api/auth/supabase-status", {
+        signal: AbortSignal.timeout(4000),
+        cache: "no-store",
+      }).catch(() => null)
+
+      if (statusRes?.ok) {
+        const status = (await statusRes.json().catch(() => null)) as {
+          configured?: boolean
+          reachable?: boolean
+        } | null
+        if (status && (!status.configured || !status.reachable)) {
+          return {
+            error:
+              "Google Sign-In is temporarily unavailable while the Supabase project is paused. Please sign in with Mobile (SMS OTP).",
+          }
+        }
+      }
+
       const { error } = await supabaseSignInWithGoogle(`${origin}/auth/callback?next=/dashboard`) as {
         error?: { message?: string } | null
       }

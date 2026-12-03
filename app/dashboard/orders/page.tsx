@@ -13,6 +13,8 @@ import {
   ShieldCheck,
   Zap,
   ShoppingBag,
+  Phone,
+  AlertCircle,
 } from "lucide-react"
 import { useAuth } from "@/components/auth-context"
 import { OrderCard } from "@/components/OrderCard"
@@ -21,8 +23,17 @@ import { InvoiceData } from "@/components/InvoiceTemplate"
 import { CallButton } from "@/components/CallButton"
 
 export default function OrdersHistoryPage() {
-  const { user, isAuthenticated, isLoading, signInWithGoogle } = useAuth()
+  const { user, isAuthenticated, isLoading, openAuthModal, signInWithGoogle } = useAuth()
   const [orders, setOrders] = useState<InvoiceData[]>([])
+  const [authError, setAuthError] = useState<string | null>(null)
+
+  const handleGoogleSignIn = async () => {
+    setAuthError(null)
+    const result = await signInWithGoogle()
+    if (result?.error) {
+      setAuthError(result.error)
+    }
+  }
   const [searchQuery, setSearchQuery] = useState("")
   const [filterMode, setFilterMode] = useState<"all" | "buzz" | "delivered" | "processing">("all")
 
@@ -125,13 +136,27 @@ export default function OrdersHistoryPage() {
           Order Invoices &amp; History
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Sign in with your Google account or explore the catalog to place an order.
+          Sign in with your mobile number or Google account, or explore the catalog to place an order.
         </p>
+
+        {authError && (
+          <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-left text-xs text-red-600 dark:text-red-400">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>{authError}</span>
+          </div>
+        )}
 
         <div className="mt-8 flex flex-col gap-3">
           <button
-            onClick={() => signInWithGoogle()}
-            className="flex items-center justify-center gap-3 rounded-xl border border-border bg-card px-6 py-3 text-sm font-semibold text-foreground shadow-sm hover:bg-muted transition-all"
+            onClick={openAuthModal}
+            className="flex items-center justify-center gap-2.5 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-blue-500/20 hover:bg-blue-500 transition-all cursor-pointer"
+          >
+            <Phone className="h-4 w-4" />
+            <span>Sign in with Mobile (SMS OTP)</span>
+          </button>
+          <button
+            onClick={handleGoogleSignIn}
+            className="flex items-center justify-center gap-3 rounded-xl border border-border bg-card px-6 py-3 text-sm font-semibold text-foreground shadow-sm hover:bg-muted transition-all cursor-pointer"
           >
             <span>Sign in with Google</span>
           </button>

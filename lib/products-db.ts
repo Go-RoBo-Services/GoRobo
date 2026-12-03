@@ -99,10 +99,17 @@ export function invalidateLiveProductsCache(): void {
   } catch {}
 }
 
+let supabaseCatalogUnavailableUntil = 0
+const SUPABASE_UNAVAILABLE_COOLDOWN_MS = 60_000
+
 /**
  * Background asynchronous fetcher from Supabase using parallel range queries.
  */
 async function fetchSupabaseCatalogParallel(): Promise<Product[] | null> {
+  if (Date.now() < supabaseCatalogUnavailableUntil) {
+    return null
+  }
+
   try {
     const client = getSupabaseAdmin()
 
@@ -111,9 +118,19 @@ async function fetchSupabaseCatalogParallel(): Promise<Product[] | null> {
       .from("products")
       .select("id", { count: "exact", head: true })
 
-    const totalCount = countErr || !count ? 7000 : count
+    if (countErr) {
+      supabaseCatalogUnavailableUntil = Date.now() + SUPABASE_UNAVAILABLE_COOLDOWN_MS
+      console.warn("[products-db] Supabase count query failed:", countErr.message)
+      return null
+    }
+
+    if (!count || count <= 0) {
+      return null
+    }
+
+    supabaseCatalogUnavailableUntil = 0
     const PAGE_SIZE = 1000
-    const pages = Math.ceil(totalCount / PAGE_SIZE)
+    const pages = Math.ceil(count / PAGE_SIZE)
 
     // 2. Fetch pages in parallel for 5x faster network response
     const pagePromises = Array.from({ length: pages }, (_, i) => {
@@ -144,6 +161,7 @@ async function fetchSupabaseCatalogParallel(): Promise<Product[] | null> {
       return mapped
     }
   } catch (err) {
+    supabaseCatalogUnavailableUntil = Date.now() + SUPABASE_UNAVAILABLE_COOLDOWN_MS
     console.warn("[products-db] Supabase parallel fetch failed:", err)
   }
   return null
