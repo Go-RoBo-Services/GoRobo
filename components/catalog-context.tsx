@@ -10,6 +10,8 @@ type CatalogContextValue = {
   setActiveCategory: (category: string | null) => void
   isSidebarOpen: boolean
   setSidebarOpen: (open: boolean) => void
+  isMobileMenuOpen: boolean
+  setMobileMenuOpen: (open: boolean) => void
   items: Product[]
   /** Where the current items came from — useful for debugging. */
   source: "static" | "api" | "bundled" | "loading"
@@ -20,6 +22,7 @@ const CatalogContext = createContext<CatalogContextValue | null>(null)
 export function CatalogProvider({ children }: { children: React.ReactNode }) {
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
   const [isSidebarOpen, setIsSidebarOpen] = useState(true)
+  const [isMobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [items, setItems] = useState<Product[]>(localProducts)
   const [source, setSource] = useState<CatalogContextValue["source"]>("loading")
 
@@ -81,7 +84,18 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   return (
-    <CatalogContext.Provider value={{ activeCategory, setActiveCategory, isSidebarOpen, setSidebarOpen, items, source }}>
+    <CatalogContext.Provider
+      value={{
+        activeCategory,
+        setActiveCategory,
+        isSidebarOpen,
+        setSidebarOpen,
+        isMobileMenuOpen,
+        setMobileMenuOpen,
+        items,
+        source,
+      }}
+    >
       {children}
     </CatalogContext.Provider>
   )

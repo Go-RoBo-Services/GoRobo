@@ -1,10 +1,21 @@
 "use client";
 
 import React from "react";
+import dynamic from "next/dynamic";
 import { OpenAIAstraHero } from "./OpenAIAstraHero";
-import { CategoryMotionExplorer } from "./CategoryMotionExplorer";
-import { ProjectEngineeringSection } from "./ProjectEngineeringSection";
-import { MarketingStrategySection } from "./MarketingStrategySection";
+
+const CategoryMotionExplorer = dynamic(
+  () => import("./CategoryMotionExplorer").then((m) => m.CategoryMotionExplorer),
+  { ssr: true }
+);
+const ProjectEngineeringSection = dynamic(
+  () => import("./ProjectEngineeringSection").then((m) => m.ProjectEngineeringSection),
+  { ssr: true }
+);
+const MarketingStrategySection = dynamic(
+  () => import("./MarketingStrategySection").then((m) => m.MarketingStrategySection),
+  { ssr: true }
+);
 
 export function MotionHomePage() {
   return (

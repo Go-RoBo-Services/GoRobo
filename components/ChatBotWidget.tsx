@@ -338,7 +338,7 @@ export function ChatBotWidget() {
             setIsOpen(true)
             setIsMinimized(false)
           }}
-          className="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center md:w-auto md:gap-2 md:px-4 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xl shadow-blue-500/25 transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-blue-500/40 active:scale-95"
+          className="fixed bottom-20 right-4 md:bottom-5 md:right-5 z-40 flex h-12 w-12 items-center justify-center md:w-auto md:gap-2 md:px-4 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xl shadow-blue-500/25 transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-blue-500/40 active:scale-95"
           aria-label="Open Go RoBo AI Assistant"
         >
           <Bot className="h-6 w-6" />
@@ -355,10 +355,10 @@ export function ChatBotWidget() {
       {/* Main Chatbot Floating Window */}
       {isOpen && (
         <div
-          className={`fixed right-4 bottom-4 z-50 flex flex-col rounded-2xl border border-border bg-card shadow-2xl transition-all duration-300 sm:right-6 sm:bottom-6 ${
+          className={`fixed right-4 bottom-20 z-50 flex flex-col rounded-2xl border border-border bg-card shadow-2xl transition-all duration-300 sm:right-6 md:bottom-6 ${
             isMinimized
               ? "h-16 w-80 overflow-hidden"
-              : "h-[620px] max-h-[85vh] w-[95vw] sm:w-[440px]"
+              : "h-[620px] max-h-[75vh] md:max-h-[85vh] w-[95vw] sm:w-[440px]"
           }`}
           role="dialog"
           aria-modal="true"

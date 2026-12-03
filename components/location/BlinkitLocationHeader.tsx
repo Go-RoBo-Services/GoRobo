@@ -2,10 +2,12 @@
 
 import React from "react"
 import { useDeliveryLocation } from "./DeliveryLocationContext"
-import { MapPin, ChevronDown, Zap, Crosshair, Clock } from "lucide-react"
+import { MapPin, ChevronDown, Zap, Crosshair, Clock, Menu } from "lucide-react"
 import { StickyCartButton } from "@/components/cart-button"
+import { useCatalog } from "@/components/catalog-context"
 
 export function BlinkitLocationHeader() {
+  const { setMobileMenuOpen } = useCatalog()
   const {
     address,
     etaFormatted,
@@ -24,8 +26,16 @@ export function BlinkitLocationHeader() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-emerald-500/20 bg-background/95 backdrop-blur-md transition-all">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-3 sm:px-6 gap-2">
-        {/* Left: Blinkit/Zepto Live Location & Minutes Indicator */}
+        {/* Left: Mobile Menu Trigger + Blinkit/Zepto Live Location & Minutes Indicator */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open menu"
+            className="md:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-secondary/60 text-foreground transition-colors hover:bg-secondary active:scale-95 cursor-pointer"
+          >
+            <Menu className="size-4.5" aria-hidden="true" />
+          </button>
           {/* Electric Speed Badge */}
           <button
             type="button"

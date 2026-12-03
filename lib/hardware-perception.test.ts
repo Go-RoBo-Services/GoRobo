@@ -1,3 +1,5 @@
+import fs from "node:fs"
+import path from "node:path"
 import { describe, expect, it } from "vitest"
 import {
   DEFAULT_HARDWARE_PLAYER_MODE,
@@ -18,6 +20,31 @@ describe("Live Hardware AI defaults", () => {
     for (const sample of HARDWARE_SAMPLES) {
       expect(sample.image.startsWith("/images/products/")).toBe(true)
     }
+  })
+
+  it("keeps camera strictly opt-in behind customer confirmation", () => {
+    const playerSource = fs.readFileSync(
+      path.join(process.cwd(), "components/motion-home/AstraCinematicPlayer.tsx"),
+      "utf8"
+    )
+    expect(playerSource).toContain("Do you want to turn on the camera?")
+    expect(playerSource).toContain("Yes, Turn On Camera")
+    expect(playerSource).toContain("Turn Off Camera")
+    expect(playerSource).not.toContain("permissions.query")
+  })
+
+  it("provides mobile menu trigger, bottom bar, and slide-over drawer", () => {
+    const headerSource = fs.readFileSync(
+      path.join(process.cwd(), "components/location/BlinkitLocationHeader.tsx"),
+      "utf8"
+    )
+    const mobileNavSource = fs.readFileSync(
+      path.join(process.cwd(), "components/mobile-nav.tsx"),
+      "utf8"
+    )
+    expect(headerSource).toContain('aria-label="Open menu"')
+    expect(mobileNavSource).toContain('aria-label="Mobile menu bar"')
+    expect(mobileNavSource).toContain('id="mobile-menu-drawer"')
   })
 
   it("allows same-origin camera, microphone, and geolocation in Permissions-Policy", async () => {

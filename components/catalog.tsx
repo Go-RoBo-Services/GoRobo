@@ -641,7 +641,7 @@ export function Catalog() {
           </Button>
         </nav>
 
-        <View className="flex flex-col items-center gap-1.5 py-4 pb-24 text-center sm:pb-4">
+        <View className="flex flex-col items-center gap-1.5 py-4 pb-24 text-center md:pb-4">
           <Text className="text-sm font-medium text-foreground">Go RoBo &mdash; Robotics &amp; DIY Electronics</Text>
           <Text className="text-xs font-semibold text-foreground/75">A Unit of SHREE GROUPS OF COMPANIES</Text>
           <Text className="text-xs text-muted-foreground">

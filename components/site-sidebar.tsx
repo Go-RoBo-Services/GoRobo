@@ -2,37 +2,20 @@
 
 import { useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
-import type { LucideIcon } from "lucide-react"
 import {
-  Activity,
-  BatteryCharging,
   Bot,
   BrainCircuit,
-  Cable,
   CircuitBoard,
-  Cog,
-  Cpu,
-  Gamepad2,
   Info,
   LayoutGrid,
-  Lightbulb,
   Mail,
   MessageCircle,
-  Microchip,
-  Monitor,
   Package,
-  Plane,
   Radio,
   Receipt,
-  ShieldCheck,
   ShoppingCart,
-  Sparkles,
-  Tag,
-  ToggleLeft,
   Truck,
   User,
-  Wifi,
-  Zap,
 } from "lucide-react"
 
 import {
@@ -51,7 +34,11 @@ import {
   useTheme,
   View,
 } from "@amazecontinuityprojects/amazeui"
-import { categories, products } from "@/lib/products"
+import { categories } from "@/lib/products"
+import {
+  getCategoryCount,
+  getCategoryIcon,
+} from "@/lib/navigation"
 import {
   CONTACT_EMAIL,
   CONTACT_PHONE,
@@ -62,26 +49,6 @@ import { animateThemeCircularExpansion } from "@/components/theme-switcher"
 import { GoRoboLogo } from "@/components/gorobo-logo"
 import { useCart } from "@/components/cart-context"
 import { useAuth } from "@/components/auth-context"
-
-const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  "Arduino Boards": Cpu,
-  "ESP Boards & Shields": Wifi,
-  "Motors & Actuators": Cog,
-  "Sensors & Modules": Activity,
-  "Display Board & LED": Monitor,
-  "Power Supply & Converters": BatteryCharging,
-  "Quadcopter & Drones": Plane,
-  "Robotic Kits": Bot,
-  "Transistors & IC": CircuitBoard,
-  "Motor Driver & Shield": ToggleLeft,
-  "Combo Products": Package,
-  "Resistor & Capacitors": Sparkles,
-  "STM32": Microchip,
-  "Relays": Zap,
-  "Accesories & Cables": Cable,
-  "Robotic Arms & Grippers": Gamepad2,
-  "LED & Lighting": Lightbulb,
-}
 
 type SiteSidebarProps = {
   activeCategory: string | null
@@ -153,13 +120,6 @@ function SidebarFooterContent({
   )
 }
 
-// Precompute category product counts once to eliminate O(C x N) filter iterations on render
-const categoryCountMap = new Map<string, number>()
-for (let i = 0; i < products.length; i++) {
-  const c = products[i].category
-  categoryCountMap.set(c, (categoryCountMap.get(c) || 0) + 1)
-}
-
 export function SiteSidebar({
   activeCategory,
   onSelectCategory,
@@ -171,8 +131,6 @@ export function SiteSidebar({
   const pathname = usePathname()
   const { count: cartCount } = useCart()
   const { user, isAuthenticated, openAuthModal, signOut } = useAuth()
-
-  const countFor = (category: string) => categoryCountMap.get(category) ?? 0
 
   const selectCategory = (category: string | null) => {
     onSelectCategory(category)
@@ -311,7 +269,7 @@ export function SiteSidebar({
           <SidebarGroupLabel>Categories</SidebarGroupLabel>
 
           {categories.map((category) => {
-            const Icon = CATEGORY_ICONS[category] ?? Tag
+            const Icon = getCategoryIcon(category)
             return (
               <SidebarItem
                 key={category}
@@ -320,7 +278,7 @@ export function SiteSidebar({
                 isActive={activeCategory === category}
                 rightElement={
                   <span className="rounded-full bg-sidebar-accent px-1.5 py-0.5 text-[10px] font-semibold text-sidebar-foreground/60">
-                    {countFor(category)}
+                    {getCategoryCount(category)}
                   </span>
                 }
                 onClick={() => selectCategory(category)}

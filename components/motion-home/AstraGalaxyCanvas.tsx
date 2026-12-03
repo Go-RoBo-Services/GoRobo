@@ -20,6 +20,13 @@ interface Star {
   twinkleOffset: number;
 }
 
+const STAR_HALO_COLORS: Record<Star["colorType"], string> = {
+  white: "rgba(255, 255, 255, 0.2)",
+  blue: "rgba(96, 165, 250, 0.2)",
+  amber: "rgba(245, 158, 11, 0.2)",
+  core: "rgba(224, 242, 254, 0.22)",
+};
+
 export function AstraGalaxyCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isWarping, setIsWarping] = useState(false);
@@ -62,14 +69,34 @@ export function AstraGalaxyCanvas() {
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
-    let animId: number;
+    let animId = 0;
     let width = (canvas.width = canvas.parentElement?.clientWidth || window.innerWidth);
     let height = (canvas.height = canvas.parentElement?.clientHeight || window.innerHeight);
+    let isMobile = width < 768;
+    let coreGrad: CanvasGradient | null = null;
+    let coreGlowRadius = Math.min(width, height) * 0.46 * 0.3;
+
+    const rebuildCoreGradient = () => {
+      const cx = width / 2;
+      const cy = height / 2;
+      coreGlowRadius = Math.min(width, height) * 0.46 * 0.3;
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreGlowRadius);
+      grad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+      grad.addColorStop(0.15, "rgba(235, 245, 255, 0.78)");
+      grad.addColorStop(0.4, "rgba(120, 180, 255, 0.38)");
+      grad.addColorStop(0.7, "rgba(30, 90, 200, 0.14)");
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      coreGrad = grad;
+    };
+
+    rebuildCoreGradient();
 
     const handleResize = () => {
       if (!canvas || !canvas.parentElement) return;
       width = canvas.width = canvas.parentElement.clientWidth;
       height = canvas.height = canvas.parentElement.clientHeight;
+      isMobile = width < 768;
+      rebuildCoreGradient();
     };
     window.addEventListener("resize", handleResize);
 
@@ -149,9 +176,11 @@ export function AstraGalaxyCanvas() {
     window.addEventListener("touchmove", handleTouchMove, { passive: true });
     window.addEventListener("touchend", handleTouchEnd);
 
-    // Generate stars forming a 2-arm logarithmic spiral galaxy (optimized for 60fps)
-    const isMobile = width < 768;
-    const STAR_COUNT = Math.min(Math.floor((width * height) / 500), isMobile ? 650 : 1250);
+    // Generate stars forming a 2-arm logarithmic spiral galaxy (scaled cleanly for mobile vs desktop)
+    const STAR_COUNT = Math.min(
+      Math.floor((width * height) / (isMobile ? 900 : 500)),
+      isMobile ? 200 : 1250
+    );
     const ARMS = 2;
     const ARM_SPREAD = 0.55;
     const MAX_RADIUS = Math.min(width, height) * 0.46;
@@ -200,8 +229,20 @@ export function AstraGalaxyCanvas() {
     }
 
     let frame = 0;
+    let lastRenderTime = -100;
 
-    const render = () => {
+    const render = (now: number = performance.now()) => {
+      if (!isVisible || document.hidden) {
+        animId = 0;
+        return;
+      }
+
+      if (isMobile && now - lastRenderTime < 32) {
+        animId = requestAnimationFrame(render);
+        return;
+      }
+      lastRenderTime = now;
+
       frame++;
 
       const state = dragRef.current;
@@ -238,25 +279,13 @@ export function AstraGalaxyCanvas() {
       const cosRoll = Math.cos(finalRoll);
       const sinRoll = Math.sin(finalRoll);
 
-      // 1. Draw Central Brilliant Core Glow
-      const coreGrad = ctx.createRadialGradient(
-        centerX,
-        centerY,
-        0,
-        centerX,
-        centerY,
-        MAX_RADIUS * 0.3
-      );
-      coreGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
-      coreGrad.addColorStop(0.15, "rgba(235, 245, 255, 0.78)");
-      coreGrad.addColorStop(0.4, "rgba(120, 180, 255, 0.38)");
-      coreGrad.addColorStop(0.7, "rgba(30, 90, 200, 0.14)");
-      coreGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
-
-      ctx.beginPath();
-      ctx.arc(centerX, centerY, MAX_RADIUS * 0.3, 0, Math.PI * 2);
-      ctx.fillStyle = coreGrad;
-      ctx.fill();
+      // 1. Draw Central Brilliant Core Glow (reuses cached gradient)
+      if (coreGrad) {
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, coreGlowRadius, 0, Math.PI * 2);
+        ctx.fillStyle = coreGrad;
+        ctx.fill();
+      }
 
       // 2. Render all 2,800 stars
       for (let i = 0; i < stars.length; i++) {
@@ -284,26 +313,22 @@ export function AstraGalaxyCanvas() {
         const finalAlpha = Math.min(1, Math.max(0.1, star.baseAlpha + twinkle));
         const finalSize = Math.max(0.5, star.size * depthScale);
 
-        // Color styling according to star type
+        // Color styling according to star type (avoid per-frame string replace allocations)
         let fillStyle = `rgba(255, 255, 255, ${finalAlpha})`;
-        let glowColor = "rgba(255, 255, 255, 0.8)";
 
         if (star.colorType === "blue") {
           fillStyle = `rgba(147, 197, 253, ${finalAlpha})`;
-          glowColor = "rgba(96, 165, 250, 0.8)";
         } else if (star.colorType === "amber") {
           fillStyle = `rgba(253, 224, 71, ${finalAlpha})`;
-          glowColor = "rgba(245, 158, 11, 0.8)";
         } else if (star.colorType === "core") {
           fillStyle = `rgba(255, 255, 255, ${Math.min(1, finalAlpha * 1.3)})`;
-          glowColor = "rgba(224, 242, 254, 0.9)";
         }
 
         // High-performance soft radial halo without expensive shadowBlur
         if (star.size > 1.7) {
           ctx.beginPath();
           ctx.arc(screenX, screenY, finalSize * 2.2, 0, Math.PI * 2);
-          ctx.fillStyle = glowColor.replace("0.8", "0.2").replace("0.9", "0.22");
+          ctx.fillStyle = STAR_HALO_COLORS[star.colorType];
           ctx.fill();
         }
 
@@ -319,26 +344,27 @@ export function AstraGalaxyCanvas() {
     };
 
     let isVisible = true;
+    const startIfVisible = () => {
+      if (isVisible && !document.hidden && !animId) {
+        animId = requestAnimationFrame(render);
+      }
+    };
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const next = entry.isIntersecting;
-        if (next && !isVisible) {
-          isVisible = true;
-          cancelAnimationFrame(animId);
-          animId = requestAnimationFrame(render);
-        } else {
-          isVisible = next;
-        }
+        isVisible = entry.isIntersecting;
+        startIfVisible();
       },
       { threshold: 0.05 }
     );
     observer.observe(canvas);
+    document.addEventListener("visibilitychange", startIfVisible);
 
-    render();
+    animId = requestAnimationFrame(render);
 
     return () => {
       observer.disconnect();
-      cancelAnimationFrame(animId);
+      document.removeEventListener("visibilitychange", startIfVisible);
+      if (animId) cancelAnimationFrame(animId);
       window.removeEventListener("resize", handleResize);
       canvas.removeEventListener("mousedown", handleMouseDown);
       window.removeEventListener("mousemove", handleMouseMove);

@@ -34,7 +34,10 @@ export function HardwareAssemblyCanvas({ className = "" }: { className?: string 
 
   useEffect(() => {
     // Respect user's motion preferences
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      window.innerWidth < 768
+    ) {
       return
     }
 

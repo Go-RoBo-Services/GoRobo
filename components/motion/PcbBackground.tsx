@@ -118,7 +118,7 @@ export function PcbBackground({ className = "" }: { className?: string }) {
       const rect = container.getBoundingClientRect()
       width = Math.max(300, Math.floor(rect.width))
       height = Math.max(120, Math.floor(rect.height))
-      dpr = Math.min(2, window.devicePixelRatio || 1)
+      dpr = Math.min(width < 768 ? 1 : 1.5, window.devicePixelRatio || 1)
 
       canvas.width = Math.floor(width * dpr)
       canvas.height = Math.floor(height * dpr)
@@ -184,6 +184,12 @@ export function PcbBackground({ className = "" }: { className?: string }) {
         return
       }
 
+      const isMobile = width < 768
+      if (isMobile && now - lastTime < 34) {
+        animFrameIdRef.current = requestAnimationFrame(loop)
+        return
+      }
+
       const dt = Math.min(64, now - lastTime)
       lastTime = now
 
@@ -240,15 +246,18 @@ export function PcbBackground({ className = "" }: { className?: string }) {
 
             const pt = getPointAtProgress(trace, pkt.progress)
 
-            // Packet halo glow
-            const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, 7)
-            grad.addColorStop(0, "rgba(52, 211, 153, 0.85)")
-            grad.addColorStop(0.4, "rgba(16, 185, 129, 0.4)")
-            grad.addColorStop(1, "rgba(16, 185, 129, 0)")
-
+            // Packet halo glow (skip per-frame radial gradient allocation on mobile)
             ctx.beginPath()
             ctx.arc(pt.x, pt.y, 7, 0, Math.PI * 2)
-            ctx.fillStyle = grad
+            if (isMobile) {
+              ctx.fillStyle = "rgba(16, 185, 129, 0.28)"
+            } else {
+              const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, 7)
+              grad.addColorStop(0, "rgba(52, 211, 153, 0.85)")
+              grad.addColorStop(0.4, "rgba(16, 185, 129, 0.4)")
+              grad.addColorStop(1, "rgba(16, 185, 129, 0)")
+              ctx.fillStyle = grad
+            }
             ctx.fill()
 
             // Packet solid core

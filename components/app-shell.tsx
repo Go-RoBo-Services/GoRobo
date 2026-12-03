@@ -9,6 +9,7 @@ import { HoveredProductProvider } from "@/components/motion/HoveredProductContex
 import { ExpressModeProvider } from "@/components/motion/ExpressModeContext"
 import { HardwareAssemblyCanvas } from "@/components/motion/HardwareAssemblyCanvas"
 import { SiteSidebar } from "@/components/site-sidebar"
+import { MobileNavigation } from "@/components/mobile-nav"
 import { ChatBotWidget } from "@/components/ChatBotWidget"
 import { AuthModal } from "@/components/AuthModal"
 import { DeliveryLocationProvider } from "@/components/location/DeliveryLocationContext"
@@ -32,7 +33,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className={`min-h-screen bg-background transition-[padding] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${
+      className={`min-h-screen bg-background pb-20 md:pb-0 transition-[padding] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${
         isSidebarOpen ? "md:pl-[312px]" : "md:pl-[104px]"
       }`}
     >
@@ -42,6 +43,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         isOpen={isSidebarOpen}
         onOpenChange={setSidebarOpen}
       />
+      <MobileNavigation />
       <BlinkitLocationHeader />
       {children}
       <ChatBotWidget />

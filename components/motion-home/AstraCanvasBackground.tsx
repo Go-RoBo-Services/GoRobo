@@ -38,9 +38,11 @@ export function AstraCanvasBackground() {
       return;
     }
 
-    let animationFrameId: number;
+    let animationFrameId = 0;
+    let isVisible = true;
     let width = (canvas.width = canvas.parentElement?.clientWidth || window.innerWidth);
     let height = (canvas.height = canvas.parentElement?.clientHeight || window.innerHeight);
+    let isMobile = width < 768;
 
     // Mouse tracking for interactive physics field
     const mouse = {
@@ -64,27 +66,20 @@ export function AstraCanvasBackground() {
     };
 
     const parent = canvas.parentElement;
-    if (parent) {
+    if (parent && !isMobile) {
       parent.addEventListener("mousemove", handleMouseMove, { passive: true });
       parent.addEventListener("mouseleave", handleMouseLeave, { passive: true });
     }
 
-    const handleResize = () => {
-      if (!canvas || !canvas.parentElement) return;
-      width = canvas.width = canvas.parentElement.clientWidth;
-      height = canvas.height = canvas.parentElement.clientHeight;
-      initParticles();
-    };
-
-    window.addEventListener("resize", handleResize, { passive: true });
-
-    // Initialize particles (scaled to canvas size)
-    const particleCount = Math.min(Math.floor((width * height) / 14000), 75);
+    // Initialize particles (scaled to canvas size; lightweight budget on mobile)
     let particles: Particle[] = [];
 
     const initParticles = () => {
+      const count = isMobile
+        ? Math.min(Math.floor((width * height) / 26000), 22)
+        : Math.min(Math.floor((width * height) / 14000), 75);
       particles = [];
-      for (let i = 0; i < particleCount; i++) {
+      for (let i = 0; i < count; i++) {
         const color = PARTICLE_COLORS[Math.floor(Math.random() * PARTICLE_COLORS.length)];
         const baseRadius = Math.random() * 2 + 1.2;
         particles.push({
@@ -102,11 +97,33 @@ export function AstraCanvasBackground() {
       }
     };
 
+    const handleResize = () => {
+      if (!canvas || !canvas.parentElement) return;
+      width = canvas.width = canvas.parentElement.clientWidth;
+      height = canvas.height = canvas.parentElement.clientHeight;
+      isMobile = width < 768;
+      initParticles();
+    };
+
+    window.addEventListener("resize", handleResize, { passive: true });
+
     initParticles();
 
     let frame = 0;
+    let lastDrawTime = 0;
 
-    const render = () => {
+    const render = (now: number) => {
+      if (!isVisible || document.hidden) {
+        animationFrameId = 0;
+        return;
+      }
+
+      if (isMobile && now - lastDrawTime < 38) {
+        animationFrameId = requestAnimationFrame(render);
+        return;
+      }
+      lastDrawTime = now;
+
       frame++;
       ctx.clearRect(0, 0, width, height);
 
@@ -115,7 +132,7 @@ export function AstraCanvasBackground() {
       mouse.y += (mouse.targetY - mouse.y) * 0.08;
 
       // Draw interactive connections
-      const maxConnectDistance = 140;
+      const maxConnectDistance = isMobile ? 110 : 140;
       const maxConnectDistanceSq = maxConnectDistance * maxConnectDistance;
 
       for (let i = 0; i < particles.length; i++) {
@@ -133,7 +150,7 @@ export function AstraCanvasBackground() {
         p1.radius = p1.baseRadius + Math.sin(frame * p1.pulseSpeed + p1.pulseOffset) * 0.7;
 
         // Interactive mouse interaction (magnetic attraction & glow)
-        if (mouse.isHovered) {
+        if (!isMobile && mouse.isHovered) {
           const dx = mouse.x - p1.x;
           const dy = mouse.y - p1.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
@@ -154,14 +171,18 @@ export function AstraCanvasBackground() {
           }
         }
 
-        // Draw particle node
+        // Draw particle node (avoid expensive shadowBlur rasterization on mobile)
         ctx.beginPath();
         ctx.arc(p1.x, p1.y, Math.max(0.5, p1.radius), 0, Math.PI * 2);
         ctx.fillStyle = `${p1.color}${p1.alpha})`;
-        ctx.shadowColor = `${p1.color}0.8)`;
-        ctx.shadowBlur = 8;
+        if (!isMobile) {
+          ctx.shadowColor = `${p1.color}0.8)`;
+          ctx.shadowBlur = 8;
+        }
         ctx.fill();
-        ctx.shadowBlur = 0;
+        if (!isMobile) {
+          ctx.shadowBlur = 0;
+        }
 
         // Draw inter-particle connection lines
         for (let j = i + 1; j < particles.length; j++) {
@@ -186,10 +207,32 @@ export function AstraCanvasBackground() {
       animationFrameId = requestAnimationFrame(render);
     };
 
-    render();
+    const startIfNeeded = () => {
+      if (isVisible && !document.hidden && !animationFrameId) {
+        animationFrameId = requestAnimationFrame(render);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        startIfNeeded();
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(canvas);
+
+    const handleVisibilityChange = () => {
+      startIfNeeded();
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    animationFrameId = requestAnimationFrame(render);
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("resize", handleResize);
       if (parent) {
         parent.removeEventListener("mousemove", handleMouseMove);

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
   Sparkles,
   ArrowDown,
@@ -17,9 +18,16 @@ import {
 } from "lucide-react";
 import { AstraGalaxyCanvas } from "./AstraGalaxyCanvas";
 import { AstraCinematicPlayer } from "./AstraCinematicPlayer";
-import { AstraResearchUpdateSection } from "./AstraResearchUpdateSection";
-import { RoboticsStackSimulator } from "./RoboticsStackSimulator";
 import { useVoiceAgent } from "@/components/voice/VoiceAgentContext";
+
+const AstraResearchUpdateSection = dynamic(
+  () => import("./AstraResearchUpdateSection").then((m) => m.AstraResearchUpdateSection),
+  { ssr: true }
+);
+const RoboticsStackSimulator = dynamic(
+  () => import("./RoboticsStackSimulator").then((m) => m.RoboticsStackSimulator),
+  { ssr: true }
+);
 
 export function OpenAIAstraHero() {
   const [activeChip, setActiveChip] = useState<string | null>(null);
