@@ -108,7 +108,7 @@ const HARDWARE_SAMPLES = [
 ];
 
 export function AstraCinematicPlayer() {
-  const [mode, setMode] = useState<PlayerMode>("samples");
+  const [mode, setMode] = useState<PlayerMode>("camera");
   const [isScanning, setIsScanning] = useState(false);
   const [continuousScan, setContinuousScan] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -123,7 +123,7 @@ export function AstraCinematicPlayer() {
   const [capturedImagePreview, setCapturedImagePreview] = useState<string | null>(null);
   const [activeSampleId, setActiveSampleId] = useState<string | null>(null);
   const [addedProductId, setAddedProductId] = useState<string | null>(null);
-  const [hudStatus, setHudStatus] = useState<string>("SYSTEM READY");
+  const [hudStatus, setHudStatus] = useState<string>("CAMERA STANDBY");
 
   // DOM Refs
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -131,6 +131,7 @@ export function AstraCinematicPlayer() {
   const streamRef = useRef<MediaStream | null>(null);
   const radarCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraRequestedRef = useRef(false);
 
   const cart = useCart();
 
@@ -218,14 +219,33 @@ export function AstraCinematicPlayer() {
     }
   }, [stopCamera]);
 
-  // Switch mode effect
+  // Switch mode effect: auto-start camera on user switch or if camera permission was already granted;
+  // otherwise remain in Camera Standby until the user explicitly enables the camera.
   useEffect(() => {
-    if (mode === "camera") {
-      startCamera(cameraFacing);
-    } else {
+    if (mode !== "camera") {
       stopCamera();
+      return;
     }
+
+    let cancelled = false;
+
+    if (cameraRequestedRef.current) {
+      startCamera(cameraFacing);
+    } else if (typeof navigator !== "undefined" && navigator.permissions?.query) {
+      navigator.permissions
+        .query({ name: "camera" as PermissionName })
+        .then((status) => {
+          if (!cancelled && status.state === "granted") {
+            startCamera(cameraFacing);
+          }
+        })
+        .catch(() => {
+          // Permission query unsupported; remain in Camera Standby until user activates camera
+        });
+    }
+
     return () => {
+      cancelled = true;
       stopCamera();
     };
   }, [mode, cameraFacing, startCamera, stopCamera]);
@@ -354,6 +374,7 @@ export function AstraCinematicPlayer() {
     setActiveSampleId(null);
     setHudStatus("READY FOR NEXT HARDWARE COMPONENT");
     if (mode === "camera" && !cameraActive) {
+      cameraRequestedRef.current = true;
       startCamera(cameraFacing);
     }
   };
@@ -477,8 +498,12 @@ export function AstraCinematicPlayer() {
         <div className="flex items-center gap-1.5 rounded-full border border-white/10 bg-black/60 p-1 backdrop-blur-md">
           <button
             onClick={() => {
+              cameraRequestedRef.current = true;
               setMode("camera");
               playSound("click");
+              if (mode === "camera" && !cameraActive) {
+                startCamera(cameraFacing);
+              }
             }}
             className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-mono font-medium transition-all cursor-pointer ${
               mode === "camera"
@@ -576,7 +601,10 @@ export function AstraCinematicPlayer() {
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <button
-                    onClick={() => startCamera(cameraFacing)}
+                    onClick={() => {
+                      cameraRequestedRef.current = true;
+                      startCamera(cameraFacing);
+                    }}
                     className="flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 hover:opacity-95 text-black px-5 py-2.5 text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-lg shadow-cyan-500/20"
                   >
                     <Camera className="size-3.5" />
@@ -700,6 +728,7 @@ export function AstraCinematicPlayer() {
                 <>
                   <button
                     onClick={() => {
+                      cameraRequestedRef.current = true;
                       playSound("click");
                       setCameraFacing((prev) => (prev === "environment" ? "user" : "environment"));
                     }}
