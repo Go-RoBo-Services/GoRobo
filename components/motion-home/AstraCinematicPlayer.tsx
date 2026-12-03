@@ -156,7 +156,20 @@ export function AstraCinematicPlayer() {
         audio: false,
       };
 
-      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+      } catch (constraintErr: any) {
+        if (
+          constraintErr?.name === "OverconstrainedError" ||
+          constraintErr?.name === "ConstraintNotSatisfiedError" ||
+          constraintErr?.name === "NotFoundError"
+        ) {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        } else {
+          throw constraintErr;
+        }
+      }
       streamRef.current = stream;
 
       if (videoRef.current) {
@@ -171,8 +184,10 @@ export function AstraCinematicPlayer() {
       setCameraActive(false);
       setCameraError(
         err?.name === "NotAllowedError"
-          ? "Camera permission was denied. You can enable it in browser settings or try our Instant Samples below."
-          : "Could not open camera stream. Try Instant Samples or Upload Photo mode."
+          ? "Camera permission was denied. Allow Camera in your browser site settings, then click Enable Live Camera."
+          : err?.name === "NotFoundError"
+            ? "No webcam was found on this device. You can try Instant Samples or Upload Photo below."
+            : "Could not open camera stream. Try Instant Samples or Upload Photo mode."
       );
       setHudStatus("CAMERA STANDBY");
     }

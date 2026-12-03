@@ -19,4 +19,17 @@ describe("Live Hardware AI defaults", () => {
       expect(sample.image.startsWith("/images/products/")).toBe(true)
     }
   })
+
+  it("allows same-origin camera, microphone, and geolocation in Permissions-Policy", async () => {
+    const mod = await import("../next.config.mjs")
+    const config = mod.default
+    const headerRules = await config.headers()
+    const rootRule = headerRules.find((r: { source: string }) => r.source === "/:path*")
+    const policyHeader = rootRule?.headers?.find(
+      (h: { key: string; value: string }) => h.key === "Permissions-Policy"
+    )
+    expect(policyHeader?.value).toContain("camera=(self)")
+    expect(policyHeader?.value).toContain("microphone=(self)")
+    expect(policyHeader?.value).toContain("geolocation=(self)")
+  })
 })
