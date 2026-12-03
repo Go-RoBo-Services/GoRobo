@@ -193,7 +193,7 @@ export function AstraCinematicPlayer() {
       setCameraActive(false);
       setCameraError(
         err?.name === "NotAllowedError"
-          ? "Camera permission was denied. Allow Camera in your browser site settings, then click Enable Live Camera."
+          ? "Camera permission was denied. Allow Camera in your browser site settings, then click Yes, Turn On Camera."
           : err?.name === "NotFoundError"
             ? "No webcam was found on this device. You can try Instant Samples or Upload Photo below."
             : "Could not open camera stream. Try Instant Samples or Upload Photo mode."
@@ -202,33 +202,19 @@ export function AstraCinematicPlayer() {
     }
   }, [stopCamera]);
 
-  // Switch mode effect: auto-start camera on user switch or if camera permission was already granted;
-  // otherwise remain in Camera Standby until the user explicitly enables the camera.
+  // Never auto-open the camera without explicit confirmation; only restart on lens flip while active.
   useEffect(() => {
     if (mode !== "camera") {
+      cameraRequestedRef.current = false;
       stopCamera();
       return;
     }
 
-    let cancelled = false;
-
     if (cameraRequestedRef.current) {
       startCamera(cameraFacing);
-    } else if (typeof navigator !== "undefined" && navigator.permissions?.query) {
-      navigator.permissions
-        .query({ name: "camera" as PermissionName })
-        .then((status) => {
-          if (!cancelled && status.state === "granted") {
-            startCamera(cameraFacing);
-          }
-        })
-        .catch(() => {
-          // Permission query unsupported; remain in Camera Standby until user activates camera
-        });
     }
 
     return () => {
-      cancelled = true;
       stopCamera();
     };
   }, [mode, cameraFacing, startCamera, stopCamera]);
@@ -355,11 +341,7 @@ export function AstraCinematicPlayer() {
     setMatchedProducts([]);
     setCapturedImagePreview(null);
     setActiveSampleId(null);
-    setHudStatus("READY FOR NEXT HARDWARE COMPONENT");
-    if (mode === "camera" && !cameraActive) {
-      cameraRequestedRef.current = true;
-      startCamera(cameraFacing);
-    }
+    setHudStatus(cameraActive ? "READY FOR NEXT HARDWARE COMPONENT" : INITIAL_HARDWARE_HUD_STATUS);
   };
 
   // ── Mode 4: LiDAR Radar Canvas Sweep Animation ──────────────────────────────
@@ -481,11 +463,10 @@ export function AstraCinematicPlayer() {
         <div className="flex items-center gap-1.5 rounded-full border border-white/10 bg-black/60 p-1 backdrop-blur-md">
           <button
             onClick={() => {
-              cameraRequestedRef.current = true;
-              setMode("camera");
               playSound("click");
-              if (mode === "camera" && !cameraActive) {
-                startCamera(cameraFacing);
+              if (mode !== "camera") {
+                cameraRequestedRef.current = false;
+                setMode("camera");
               }
             }}
             className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-mono font-medium transition-all cursor-pointer ${
@@ -576,11 +557,11 @@ export function AstraCinematicPlayer() {
                   <Camera className="size-7" />
                 </div>
                 <h3 className="text-base sm:text-lg font-bold text-white mb-1.5">
-                  Live Hardware AI Camera Standby
+                  Do you want to turn on the camera?
                 </h3>
                 <p className="text-xs text-white/60 max-w-md mb-5 leading-relaxed">
                   {cameraError ||
-                    "Allow camera access to identify microcontrollers, sensors, motors, and ICs live from your workbench — or test instantly with our pre-loaded component samples."}
+                    "Turn on your live camera to identify microcontrollers, sensors, motors, and ICs from your workbench — or keep the camera off and test with Instant Samples or Upload Photo."}
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <button
@@ -591,14 +572,14 @@ export function AstraCinematicPlayer() {
                     className="flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 hover:opacity-95 text-black px-5 py-2.5 text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-lg shadow-cyan-500/20"
                   >
                     <Camera className="size-3.5" />
-                    <span>Enable Live Camera</span>
+                    <span>Yes, Turn On Camera</span>
                   </button>
                   <button
                     onClick={() => handleSelectSample("arduino-uno")}
                     className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 hover:bg-white/15 text-white px-5 py-2.5 text-xs font-bold transition-all active:scale-95 cursor-pointer"
                   >
-                    <Sparkles className="size-3.5 text-emerald-400" />
-                    <span>Try Instant Samples</span>
+                    <CameraOff className="size-3.5 text-white/70" />
+                    <span>No, Use Instant Samples</span>
                   </button>
                   <button
                     onClick={() => fileInputRef.current?.click()}
