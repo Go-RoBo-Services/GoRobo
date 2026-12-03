@@ -19,6 +19,11 @@ import {
   saveAddress,
 } from "@/lib/geolocation"
 
+export interface DetectLocationOptions {
+  keepModalOpen?: boolean
+  openModalOnSuccess?: boolean
+}
+
 interface DeliveryLocationContextType {
   address: GeocodedAddress
   coords: GeoCoordinates
@@ -33,7 +38,8 @@ interface DeliveryLocationContextType {
   isModalOpen: boolean
   openLocationModal: () => void
   closeLocationModal: () => void
-  detectCurrentLocation: () => Promise<void>
+  detectCurrentLocation: (options?: DetectLocationOptions) => Promise<void>
+  updateCoordinates: (nextCoords: GeoCoordinates) => Promise<void>
   selectAreaPreset: (presetId: string) => void
   setManualAddress: (customText: string, pincode?: string) => void
 }
@@ -112,7 +118,7 @@ export function DeliveryLocationProvider({ children }: { children: React.ReactNo
   }, [])
 
   // GPS Detection Handler (Blinkit / Zepto "Use Current Location")
-  const detectCurrentLocation = useCallback(async () => {
+  const detectCurrentLocation = useCallback(async (options?: DetectLocationOptions) => {
     setIsDetecting(true)
     setError(null)
 
@@ -124,13 +130,36 @@ export function DeliveryLocationProvider({ children }: { children: React.ReactNo
       const resolved = await reverseGeocodeCoords(liveCoords)
       setAddress(resolved)
       saveAddress(resolved)
-      setIsModalOpen(false)
+      if (options?.openModalOnSuccess) {
+        setIsModalOpen(true)
+      } else if (!options?.keepModalOpen) {
+        setIsModalOpen(false)
+      }
     } catch (err: any) {
       console.warn("[DeliveryLocation] GPS error:", err)
       setError(err?.message || "Location permission denied. Please pick your area below.")
     } finally {
       setIsDetecting(false)
     }
+  }, [])
+
+  // Manual map pin adjustment handler (preserves modal open so user sees updated pin & ETA)
+  const updateCoordinates = useCallback(async (nextCoords: GeoCoordinates) => {
+    const pinCoords: GeoCoordinates = {
+      latitude: nextCoords.latitude,
+      longitude: nextCoords.longitude,
+      accuracy: nextCoords.accuracy ?? 10,
+    }
+    setCoords(pinCoords)
+    setError(null)
+    try {
+      localStorage.setItem("gorobo-user-location-v1", JSON.stringify(pinCoords))
+    } catch {
+      // ignore
+    }
+    const resolved = await reverseGeocodeCoords(pinCoords)
+    setAddress(resolved)
+    saveAddress(resolved)
   }, [])
 
   // Preset Area Selector (e.g. Guindy, T. Nagar, Anna Nagar, OMR, etc.)
@@ -189,6 +218,7 @@ export function DeliveryLocationProvider({ children }: { children: React.ReactNo
         openLocationModal: () => setIsModalOpen(true),
         closeLocationModal: () => setIsModalOpen(false),
         detectCurrentLocation,
+        updateCoordinates,
         selectAreaPreset,
         setManualAddress,
       }}

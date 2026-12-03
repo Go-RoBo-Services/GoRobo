@@ -430,12 +430,24 @@ export function BuzzRadarHero({ showSampleGrid = false }: { showSampleGrid?: boo
 
                     {/* GPS Feedback Pill */}
                     {locationMatch ? (
-                      <div className="w-full mt-2 p-2 rounded-lg bg-cyan-950/50 border border-cyan-500/30 text-[11px] text-cyan-300 flex items-center justify-between">
-                        <span className="flex items-center gap-1.5 font-medium">
-                          <Navigation className="w-3 h-3 text-cyan-400" />
-                          GPS: ~{locationMatch.distanceKm} km from {locationMatch.nearestHub.name}
+                      <div className="w-full mt-2 p-2 rounded-lg bg-cyan-950/50 border border-cyan-500/30 text-[11px] text-cyan-300 flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-1.5 font-medium truncate">
+                          <Navigation className="w-3 h-3 text-cyan-400 shrink-0" />
+                          <span className="truncate">GPS: ~{locationMatch.distanceKm} km from {locationMatch.nearestHub.name}</span>
                         </span>
-                        <span className="font-bold text-amber-400 font-mono">⚡ {globalEtaFormatted} Delivery</span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              openLocationModal()
+                            }}
+                            className="rounded bg-cyan-500/20 hover:bg-cyan-500/35 px-1.5 py-0.5 text-[10px] font-semibold text-cyan-200 border border-cyan-400/30 cursor-pointer"
+                          >
+                            Map
+                          </button>
+                          <span className="font-bold text-amber-400 font-mono">⚡ {globalEtaFormatted}</span>
+                        </div>
                       </div>
                     ) : locationError ? (
                       <div className="w-full mt-2 p-2 rounded-lg bg-red-950/40 border border-red-500/30 text-[11px] text-red-300 flex items-center justify-between">

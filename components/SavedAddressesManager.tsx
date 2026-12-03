@@ -18,7 +18,12 @@ import {
   AlertCircle,
 } from "lucide-react"
 import { useAuth, type Address } from "./auth-context"
-import { requestBrowserLocation, reverseGeocodeCoords } from "@/lib/geolocation"
+import {
+  type GeoCoordinates,
+  requestBrowserLocation,
+  reverseGeocodeCoords,
+} from "@/lib/geolocation"
+import { LocationAccuracyMap } from "@/components/location/LocationAccuracyMap"
 
 const TAG_ICONS = {
   "Lab / College": Building,
@@ -53,8 +58,26 @@ export function SavedAddressesManager({
   const [isDefault, setIsDefault] = useState(false)
   const [saving, setSaving] = useState(false)
   const [isLocating, setIsLocating] = useState(false)
+  const [gpsCoords, setGpsCoords] = useState<GeoCoordinates | null>(null)
   const [locationSuccessMsg, setLocationSuccessMsg] = useState("")
   const [locationError, setLocationError] = useState("")
+
+  const applyCoordinates = async (coords: GeoCoordinates) => {
+    setGpsCoords(coords)
+    const geo = await reverseGeocodeCoords(coords)
+    if (geo.addressLine) setAddressLine(geo.addressLine)
+    if (geo.city) setCity(geo.city)
+    if (geo.state) setState(geo.state)
+    if (geo.pincode) setPincode(geo.pincode)
+    if (geo.mapsUrl) setMapsUrl(geo.mapsUrl)
+    const accuracyTag =
+      typeof coords.accuracy === "number" && coords.accuracy > 0
+        ? ` (±${Math.round(coords.accuracy)}m accuracy)`
+        : ""
+    setLocationSuccessMsg(
+      `GPS Coordinates Locked: ${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)}${accuracyTag}`
+    )
+  }
 
   const handleUseCurrentLocation = async () => {
     setIsLocating(true)
@@ -62,13 +85,7 @@ export function SavedAddressesManager({
     setLocationSuccessMsg("")
     try {
       const coords = await requestBrowserLocation()
-      const geo = await reverseGeocodeCoords(coords)
-      if (geo.addressLine) setAddressLine(geo.addressLine)
-      if (geo.city) setCity(geo.city)
-      if (geo.state) setState(geo.state)
-      if (geo.pincode) setPincode(geo.pincode)
-      if (geo.mapsUrl) setMapsUrl(geo.mapsUrl)
-      setLocationSuccessMsg(`GPS Coordinates Locked: ${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)}`)
+      await applyCoordinates(coords)
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Could not retrieve GPS location."
       setLocationError(msg)
@@ -189,6 +206,15 @@ export function SavedAddressesManager({
               <CheckCircle2 className="size-3.5 shrink-0" />
               <span>{locationSuccessMsg}</span>
             </div>
+          )}
+
+          {gpsCoords && (
+            <LocationAccuracyMap
+              coords={gpsCoords}
+              addressLabel={addressLine}
+              compact
+              onSelectCoordinates={applyCoordinates}
+            />
           )}
 
           {locationError && (

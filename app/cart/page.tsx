@@ -57,8 +57,15 @@ import { GoRoboLogo } from "@/components/gorobo-logo"
 import { ResponsiveButton } from "@/components/responsive-button"
 import { CONTACT_EMAIL, CONTACT_PHONE, WHATSAPP_CHANNEL_URL } from "@/lib/contact"
 import { SHOW_BUZZ_EXTRA_CHARGES } from "@/lib/site"
-import { requestBrowserLocation, reverseGeocodeCoords, resolveNearestHub } from "@/lib/geolocation"
+import {
+  formatResolvedAddress,
+  requestBrowserLocation,
+  resolveNearestHub,
+  reverseGeocodeCoords,
+  type GeoCoordinates,
+} from "@/lib/geolocation"
 import { useDeliveryLocation } from "@/components/location/DeliveryLocationContext"
+import { LocationAccuracyMap } from "@/components/location/LocationAccuracyMap"
 import { CustomerOrderTrackingView } from "@/components/location/CustomerOrderTrackingView"
 
 const CUSTOMER_STORAGE_KEY = "gorobo-customer-details"
@@ -95,10 +102,42 @@ export default function CartPage() {
 
   // GPS Location state
   const [isLocating, setIsLocating] = useState(false)
+  const [detectedCoords, setDetectedCoords] = useState<GeoCoordinates | null>(null)
+  const [showCheckoutMap, setShowCheckoutMap] = useState(false)
   const [locationStatus, setLocationStatus] = useState<{
     type: "success" | "info" | "error"
     text: string
   } | null>(null)
+
+  const applyCheckoutCoords = async (coords: GeoCoordinates) => {
+    setDetectedCoords(coords)
+    setShowCheckoutMap(true)
+    const geo = await reverseGeocodeCoords(coords)
+    const match = resolveNearestHub(coords)
+    const formatted = formatResolvedAddress(geo)
+    const accuracyTag =
+      typeof coords.accuracy === "number" && coords.accuracy > 0
+        ? ` · GPS Accuracy ±${Math.round(coords.accuracy)}m`
+        : ""
+
+    setDoorstepAddress(formatted)
+    setMapsUrl(geo.mapsUrl)
+    setSelectedAddressId(null)
+
+    if (match.isChennaiMetro) {
+      setDeliveryMode("buzz")
+      setLocationStatus({
+        type: "success",
+        text: `📍 Chennai Metro Detected: ~${match.distanceKm.toFixed(1)} km from ${match.nearestHub.name}${accuracyTag}. Selected ~${match.etaMins} min Buzz Delivery!`,
+      })
+    } else {
+      setDeliveryMode("normal")
+      setLocationStatus({
+        type: "info",
+        text: `📍 Located ~${match.distanceKm.toFixed(1)} km from Chennai Hub${accuracyTag}. Standard 1-Day Pan-India Air Courier selected.`,
+      })
+    }
+  }
 
   const handleDetectCurrentLocation = async () => {
     setIsLocating(true)
@@ -106,31 +145,7 @@ export default function CartPage() {
     setLocationStatus(null)
     try {
       const coords = await requestBrowserLocation()
-      const geo = await reverseGeocodeCoords(coords)
-      const match = resolveNearestHub(coords)
-
-      const formatted =
-        geo.addressLine && geo.pincode
-          ? `${geo.addressLine}, ${geo.city} - ${geo.pincode}`
-          : geo.displayName || `Lat: ${coords.latitude.toFixed(4)}, Lon: ${coords.longitude.toFixed(4)}`
-
-      setDoorstepAddress(formatted)
-      setMapsUrl(geo.mapsUrl)
-      setSelectedAddressId(null)
-
-      if (match.isChennaiMetro) {
-        setDeliveryMode("buzz")
-        setLocationStatus({
-          type: "success",
-          text: `📍 Chennai Metro Detected: ~${match.distanceKm.toFixed(1)} km from ${match.nearestHub.name}. Selected ~${match.etaMins} min Buzz Delivery!`,
-        })
-      } else {
-        setDeliveryMode("normal")
-        setLocationStatus({
-          type: "info",
-          text: `📍 Located ~${match.distanceKm.toFixed(1)} km from Chennai Hub. Standard 1-Day Pan-India Air Courier selected.`,
-        })
-      }
+      await applyCheckoutCoords(coords)
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to access current GPS location."
       setLocationStatus({
@@ -759,16 +774,16 @@ export default function CartPage() {
                       <Label htmlFor="cart-doorstep-address" className="text-xs font-semibold">
                         Doorstep Delivery Address (Campus / Lab / Street)
                       </Label>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         {liveDeliveryAddress.addressLine && (
                           <button
                             type="button"
                             onClick={() => {
-                              const full = liveDeliveryAddress.pincode
-                                ? `${liveDeliveryAddress.addressLine}, ${liveDeliveryAddress.city || "Chennai"} - ${liveDeliveryAddress.pincode}`
-                                : liveDeliveryAddress.addressLine
+                              const full = formatResolvedAddress(liveDeliveryAddress)
                               setDoorstepAddress(full)
                               if (liveDeliveryAddress.mapsUrl) setMapsUrl(liveDeliveryAddress.mapsUrl)
+                              setDetectedCoords(liveDeliveryAddress.coordinates)
+                              setShowCheckoutMap(true)
                               setSelectedAddressId(null)
                             }}
                             className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 hover:text-emerald-600 bg-emerald-500/10 hover:bg-emerald-500/20 px-2 py-1 rounded-lg border border-emerald-500/30 transition-all cursor-pointer"
@@ -796,6 +811,14 @@ export default function CartPage() {
                             </>
                           )}
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => setShowCheckoutMap((prev) => !prev)}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground hover:text-foreground bg-secondary/70 hover:bg-secondary px-2 py-1 rounded-lg border border-border transition-all cursor-pointer"
+                        >
+                          <MapPin className="size-3 text-emerald-500" />
+                          <span>{showCheckoutMap ? "Hide Map" : "Accuracy Map"}</span>
+                        </button>
                       </div>
                     </div>
                     <Input
@@ -821,6 +844,23 @@ export default function CartPage() {
                         <span>{locationStatus.text}</span>
                       </div>
                     )}
+
+                    {showCheckoutMap && (() => {
+                      const activeCoords = detectedCoords || liveDeliveryAddress.coordinates
+                      const activeMatch = resolveNearestHub(activeCoords)
+                      return (
+                        <div className="mt-2">
+                          <LocationAccuracyMap
+                            coords={activeCoords}
+                            addressLabel={doorstepAddress || liveDeliveryAddress.addressLine}
+                            nearestHubName={activeMatch.nearestHub.name}
+                            distanceKm={activeMatch.distanceKm}
+                            compact
+                            onSelectCoordinates={applyCheckoutCoords}
+                          />
+                        </div>
+                      )
+                    })()}
                   </div>
 
                   {isAuthenticated && !selectedAddressId && doorstepAddress.trim().length > 5 && (

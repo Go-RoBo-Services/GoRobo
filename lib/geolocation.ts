@@ -123,6 +123,108 @@ export interface GeocodedAddress {
   coordinates: GeoCoordinates
 }
 
+export interface AccuracyClassification {
+  level: "high" | "medium" | "low" | "preset"
+  label: string
+  summary: string
+}
+
+const MAX_MERCATOR_LAT = 85.05112878
+const TILE_SIZE = 256
+
+/**
+ * Classifies browser GPS accuracy (meters) into a clear customer-facing tier.
+ */
+export function classifyAccuracy(accuracyMeters?: number): AccuracyClassification {
+  if (typeof accuracyMeters !== "number" || !Number.isFinite(accuracyMeters) || accuracyMeters <= 0) {
+    return {
+      level: "preset",
+      label: "Pinned Area",
+      summary: "Using selected zone center — tap Live GPS for live meter accuracy",
+    }
+  }
+  if (accuracyMeters <= 25) {
+    return {
+      level: "high",
+      label: `High Accuracy (±${Math.round(accuracyMeters)}m)`,
+      summary: "Exact building & doorstep GPS lock",
+    }
+  }
+  if (accuracyMeters <= 100) {
+    return {
+      level: "medium",
+      label: `Street Accuracy (±${Math.round(accuracyMeters)}m)`,
+      summary: "Street-level fix — verify or refine pin on the map",
+    }
+  }
+  const formatted =
+    accuracyMeters >= 1000
+      ? `${(accuracyMeters / 1000).toFixed(1)} km`
+      : `${Math.round(accuracyMeters)}m`
+  return {
+    level: "low",
+    label: `Approximate (±${formatted})`,
+    summary: "Coarse Wi-Fi/cell fix — drag the map & tap Set Pin Here for your exact building",
+  }
+}
+
+/**
+ * Chooses a Web Mercator zoom level so the accuracy radius circle fits comfortably in view.
+ */
+export function getRecommendedZoomForAccuracy(accuracyMeters?: number): number {
+  if (typeof accuracyMeters !== "number" || !Number.isFinite(accuracyMeters) || accuracyMeters <= 0) {
+    return 15
+  }
+  if (accuracyMeters <= 35) return 17
+  if (accuracyMeters <= 120) return 16
+  if (accuracyMeters <= 350) return 15
+  if (accuracyMeters <= 1000) return 14
+  if (accuracyMeters <= 3000) return 13
+  return 12
+}
+
+/**
+ * Computes Web Mercator ground resolution (meters per CSS pixel) at a given latitude & zoom.
+ */
+export function getMetersPerPixel(latitude: number, zoom: number): number {
+  const clampedLat = Math.max(-MAX_MERCATOR_LAT, Math.min(MAX_MERCATOR_LAT, latitude))
+  return (156543.03392 * Math.cos((clampedLat * Math.PI) / 180)) / Math.pow(2, zoom)
+}
+
+/**
+ * Projects WGS84 coordinates to Web Mercator world pixel coordinates at a given zoom level.
+ */
+export function latLngToWorldPixel(
+  latitude: number,
+  longitude: number,
+  zoom: number
+): { x: number; y: number } {
+  const clampedLat = Math.max(-MAX_MERCATOR_LAT, Math.min(MAX_MERCATOR_LAT, latitude))
+  const scale = TILE_SIZE * Math.pow(2, zoom)
+  const sinLat = Math.sin((clampedLat * Math.PI) / 180)
+  const x = ((longitude + 180) / 360) * scale
+  const y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale
+  return { x, y }
+}
+
+/**
+ * Unprojects Web Mercator world pixel coordinates back to WGS84 latitude/longitude.
+ */
+export function worldPixelToLatLng(
+  x: number,
+  y: number,
+  zoom: number
+): { latitude: number; longitude: number } {
+  const scale = TILE_SIZE * Math.pow(2, zoom)
+  const longitude = (x / scale) * 360 - 180
+  const n = Math.PI - (2 * Math.PI * y) / scale
+  const latitude = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)))
+  return {
+    latitude: Math.max(-MAX_MERCATOR_LAT, Math.min(MAX_MERCATOR_LAT, latitude)),
+    longitude: ((longitude + 540) % 360) - 180,
+  }
+}
+
 const STORAGE_KEY = "gorobo-user-location-v1"
 const STORAGE_ADDRESS_KEY = "gorobo-user-address-v1"
 
@@ -326,6 +428,19 @@ export async function reverseGeocodeCoords(
     mapsUrl,
     coordinates: coords,
   }
+}
+
+/**
+ * Formats a reverse-geocoded address into a single human-readable doorstep string.
+ */
+export function formatResolvedAddress(geo: GeocodedAddress): string {
+  if (geo.addressLine && geo.pincode) {
+    return `${geo.addressLine}, ${geo.city} - ${geo.pincode}`
+  }
+  return (
+    geo.displayName ||
+    `Lat: ${geo.coordinates.latitude.toFixed(4)}, Lon: ${geo.coordinates.longitude.toFixed(4)}`
+  )
 }
 
 /**

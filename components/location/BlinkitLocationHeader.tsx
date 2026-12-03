@@ -10,6 +10,7 @@ export function BlinkitLocationHeader() {
   const { setMobileMenuOpen } = useCatalog()
   const {
     address,
+    coords,
     etaFormatted,
     etaArrival,
     distanceKm,
@@ -71,6 +72,11 @@ export function BlinkitLocationHeader() {
                 <span className="text-emerald-600 dark:text-emerald-400 font-semibold truncate">
                   {distanceKm < 40 ? `${distanceKm.toFixed(1)} km · ${hubMatch.nearestHub.name}` : "Pan-India Hub"}
                 </span>
+                {typeof coords.accuracy === "number" && coords.accuracy > 0 && (
+                  <span className="hidden sm:inline rounded bg-emerald-500/15 px-1 py-0.2 text-[9px] font-bold text-emerald-600 dark:text-emerald-400">
+                    ±{Math.round(coords.accuracy)}m
+                  </span>
+                )}
                 <span className="hidden md:inline text-muted-foreground/40">&bull;</span>
                 <span className="hidden md:inline truncate" suppressHydrationWarning>
                   by {etaArrival}
@@ -85,10 +91,10 @@ export function BlinkitLocationHeader() {
           {/* Quick GPS Locator Pill */}
           <button
             type="button"
-            onClick={() => detectCurrentLocation()}
+            onClick={() => detectCurrentLocation({ openModalOnSuccess: true })}
             disabled={isDetecting}
             className="hidden sm:flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition-all cursor-pointer disabled:opacity-50"
-            title="Auto-detect current GPS location"
+            title="Detect live GPS location and inspect accuracy on map"
           >
             <Crosshair className={`size-3.5 ${isDetecting ? "animate-spin text-emerald-400" : "text-emerald-500"}`} />
             <span>{isDetecting ? "Locating..." : "Locate Me"}</span>

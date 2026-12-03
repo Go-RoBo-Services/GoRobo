@@ -2,7 +2,8 @@
 
 import React, { useState, useMemo } from "react"
 import { useDeliveryLocation } from "./DeliveryLocationContext"
-import { POPULAR_CHENNAI_AREAS, calculateDistanceKm, calculateDynamicMinutes, formatDynamicArrivalTime } from "@/lib/geolocation"
+import { LocationAccuracyMap } from "./LocationAccuracyMap"
+import { POPULAR_CHENNAI_AREAS, calculateDistanceKm, calculateDynamicMinutes } from "@/lib/geolocation"
 import {
   MapPin,
   Crosshair,
@@ -21,11 +22,14 @@ export function LocationPickerModal() {
   const {
     address,
     coords,
+    hubMatch,
+    distanceKm,
+    etaMins,
     isModalOpen,
     closeLocationModal,
     detectCurrentLocation,
+    updateCoordinates,
     selectAreaPreset,
-    setManualAddress,
     isDetecting,
     error,
   } = useDeliveryLocation()
@@ -99,7 +103,7 @@ export function LocationPickerModal() {
           {/* Primary GPS Button: "Use Current Location" (Blinkit / Zepto style) */}
           <button
             type="button"
-            onClick={() => detectCurrentLocation()}
+            onClick={() => detectCurrentLocation({ keepModalOpen: true })}
             disabled={isDetecting}
             className="group relative flex w-full items-center justify-between overflow-hidden rounded-2xl border border-emerald-500/40 bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-emerald-500/15 p-4 text-left transition-all hover:border-emerald-500 hover:shadow-lg hover:shadow-emerald-500/10 cursor-pointer disabled:opacity-50"
           >
@@ -118,7 +122,7 @@ export function LocationPickerModal() {
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Instant detection for live doorstep delivery & exact ETA
+                  Detect live coordinates, inspect accuracy radius on map, and calculate exact ETA
                 </p>
               </div>
             </div>
@@ -137,6 +141,34 @@ export function LocationPickerModal() {
               </div>
             </div>
           )}
+
+          {/* Live Map Preview & GPS Accuracy Radius */}
+          <div className="space-y-2.5">
+            <LocationAccuracyMap
+              coords={coords}
+              addressLabel={address.addressLine}
+              nearestHubName={hubMatch.nearestHub.name}
+              distanceKm={distanceKm}
+              onSelectCoordinates={updateCoordinates}
+            />
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-border/70 bg-secondary/35 px-3 py-2 text-xs">
+              <div className="min-w-0">
+                <p className="truncate font-semibold text-foreground">{address.displayName}</p>
+                <p className="text-[11px] font-mono text-muted-foreground">
+                  {distanceKm < 40
+                    ? `⚡ ${etaMins} mins from ${hubMatch.nearestHub.name}`
+                    : "📦 1-Day Pan-India Air Dispatch"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={closeLocationModal}
+                className="shrink-0 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition-colors cursor-pointer"
+              >
+                Confirm Location
+              </button>
+            </div>
+          </div>
 
           {/* Popular Areas Section */}
           <div>
